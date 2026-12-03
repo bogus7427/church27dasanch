@@ -1,4 +1,4 @@
-import { getChannelVideos, getHomeData, youtubeId, YOUTUBE_CHANNEL_URL } from "@/lib/queries";
+import { getChannelVideos, getHomeData, getWeeklyMemory, youtubeId, YOUTUBE_CHANNEL_URL } from "@/lib/queries";
 import VideoCoverflow, { type CoverVideo } from "./components/VideoCoverflow";
 import { IMG } from "@/lib/images";
 import { WEEKLY } from "@/lib/weekly";
@@ -45,7 +45,9 @@ const nextGen = [
 ];
 
 export default async function Home() {
-  const [{ worships, news, sermons }, channel] = await Promise.all([getHomeData(), getChannelVideos()]);
+  const [{ worships, news, sermons }, channel, autoMemory] = await Promise.all([getHomeData(), getChannelVideos(), getWeeklyMemory()]);
+  // 주보에서 자동으로 읽은 암송말씀이 더 최신이면 그것, 아니면 lib/weekly.ts
+  const memory = autoMemory && autoMemory.date.slice(0, 10) >= WEEKLY.date ? autoMemory : WEEKLY;
   // 이번 주 말씀: DB(주보로 입력한 설교)와 유튜브 최신 주일 오전 영상 중 더 최근 것
   const ytSun = channel.find((v) => /주일\s*오전|오전\s*예배|설교/.test(v.title));
   const ytDate = ytSun?.title.match(/(20\d\d)\s*(\d{1,2})\s*(\d{1,2})/)?.slice(1).map((s, i) => (i ? s.padStart(2, "0") : s)).join("-") ?? ytSun?.preached_at.slice(0, 10);
@@ -125,8 +127,8 @@ export default async function Home() {
         {/* 이번 주 암송말씀 (주보) */}
         <figure className="relative mx-auto mt-4 max-w-6xl rounded-[2rem] bg-white/80 px-8 py-8 text-center md:px-16">
           <figcaption className="text-sm font-bold tracking-widest text-gold">이번 주 암송말씀</figcaption>
-          <blockquote className="mt-3 text-lg leading-8 text-navy md:text-xl">“{WEEKLY.memory}”</blockquote>
-          <p className="mt-2 text-sm text-navy/50">{WEEKLY.memoryRef}</p>
+          <blockquote className="mt-3 text-lg leading-8 text-navy md:text-xl">“{memory.memory}”</blockquote>
+          <p className="mt-2 text-sm text-navy/50">{memory.memoryRef}</p>
         </figure>
       </section>
 

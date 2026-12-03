@@ -109,3 +109,18 @@ export async function getHomeData() {
     news: (n.data ?? []) as News[],
   };
 }
+
+/** 이번 주 암송말씀: 주보에서 자동으로 읽어 sermons 에 저장된 최신 값 (없으면 null → lib/weekly.ts 사용) */
+export async function getWeeklyMemory() {
+  "use cache";
+  cacheLife("minutes");
+  const { data, error } = await supabase
+    .from("sermons")
+    .select("memory,memory_ref,preached_at")
+    .not("memory", "is", null)
+    .order("preached_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (error || !data) return null; // 열이 아직 없으면(SQL 실행 전) 조용히 기본값 사용
+  return { memory: data.memory as string, memoryRef: (data.memory_ref as string | null) ?? "", date: data.preached_at as string };
+}
