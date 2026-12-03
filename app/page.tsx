@@ -1,5 +1,6 @@
 import { getChannelVideos, getHomeData, getWeeklyMemory, youtubeId, YOUTUBE_CHANNEL_URL } from "@/lib/queries";
-import VideoCoverflow, { type CoverVideo } from "./components/VideoCoverflow";
+import { type CoverVideo } from "./components/VideoCoverflow";
+import VideoTabs from "./components/VideoTabs";
 import { IMG } from "@/lib/images";
 import { WEEKLY } from "@/lib/weekly";
 import Image from "next/image";
@@ -57,7 +58,6 @@ export default async function Home() {
       ? { title: "주일 오전예배 말씀", verse: null, preached_at: ytDate, video_url: ytSun.video_url }
       : dbWeek;
   const cover: CoverVideo[] = channel
-    .slice(0, 9)
     .map((v) => ({ yt: youtubeId(v.video_url) ?? "", title: v.title, date: fmt(v.preached_at) }))
     .filter((v) => v.yt);
 
@@ -234,7 +234,7 @@ export default async function Home() {
         className="relative scroll-mt-20 overflow-hidden bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,.85)_0%,rgba(230,243,241,.35)_70%)] px-5 py-28"
       >
         <Heading title="DASAN TV" desc="좌우로 넘겨 보고, 가운데 영상을 눌러 바로 시청하세요." />
-        <VideoCoverflow videos={cover} channelUrl={YOUTUBE_CHANNEL_URL} />
+        <VideoTabs videos={cover} channelUrl={YOUTUBE_CHANNEL_URL} />
 
         {/* 채널 보는 방법 */}
         <div className="mx-auto mt-24 max-w-5xl">
