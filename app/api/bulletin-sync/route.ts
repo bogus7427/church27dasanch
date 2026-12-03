@@ -50,9 +50,9 @@ export async function GET(req: Request) {
   const prompt =
     "이것은 한국 교회 주보입니다. 주일 오전(11시) 예배의 설교 정보를 찾아 JSON 으로만 답하세요: " +
     '{"title": 설교 제목(따옴표 없이), "verse": 성경 본문 (예: "하박국 3장 13~19절"), "preacher": 설교자 (예: "김준영 목사"), "memory": 이번 주 암송말씀 구절 본문 전체(따옴표 없이), "memoryRef": 암송말씀 출처 (예: "하박국 3장 19절")}. ' +
-    "모르면 해당 값은 null.";
+    "성경 이름은 줄이지 말고 \"하박국 3장 13~19절\" 형식으로 쓰세요. 모르면 해당 값은 null.";
   const res = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${key}`,
+    `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${key}`,
     {
       method: "POST",
       headers: { "Content-Type": "application/json" },
