@@ -91,8 +91,8 @@ export default function Editor() {
 
   return (
     <form onSubmit={save} className="mx-auto max-w-3xl space-y-6 px-5 py-20">
-      <Link href={back.href} className="text-sm text-navy/50 hover:text-navy">
-        ← {back.label}
+      <Link href={back.href} className="inline-flex items-center gap-2 rounded-full border-2 border-navy/15 bg-white px-5 py-2.5 text-base font-semibold text-navy shadow-sm transition hover:border-navy hover:bg-navy hover:text-white">
+        ← {back.label} 목록으로
       </Link>
       <h1 className="text-4xl text-navy">{isColumn ? `${category} ${editId ? "수정" : "글쓰기"}` : editId ? "소식 수정" : "소식 올리기"}</h1>
 

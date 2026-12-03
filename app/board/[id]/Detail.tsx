@@ -56,8 +56,8 @@ export default function Detail() {
   return (
     <article className="mx-auto max-w-3xl px-5 py-20">
       <div className="flex items-center justify-between">
-        <Link href={isMemberBoard(post.category) ? MEMBER_BOARDS[post.category] : "/board"} className="text-sm text-navy/50 hover:text-navy">
-          ← {isMemberBoard(post.category) ? post.category : "교회소식"}
+        <Link href={isMemberBoard(post.category) ? MEMBER_BOARDS[post.category] : "/board"} className="inline-flex items-center gap-2 rounded-full border-2 border-navy/15 bg-white px-5 py-2.5 text-base font-semibold text-navy shadow-sm transition hover:border-navy hover:bg-navy hover:text-white">
+          ← {isMemberBoard(post.category) ? post.category : "교회소식"} 목록으로
         </Link>
         {(isAdmin || (isMemberBoard(post.category) && !!user && post.author_id === user.id)) && (
           <span className="flex gap-2 text-sm">
