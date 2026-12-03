@@ -7,14 +7,6 @@ import Comments from "../components/Comments";
 
 export type BoardVideo = { yt: string; title: string; date: string; verse: string | null };
 
-// 참고 스타일: 파스텔 핑크 / 라벤더 / 코랄 / 세이지
-const tones = [
-  { bg: "#dff2f9", ink: "#0b6f96" },
-  { bg: "#dcf0e9", ink: "#2d7f69" },
-  { bg: "#eaf5d8", ink: "#5a8a25" },
-  { bg: "#e3f1f6", ink: "#16384f" },
-];
-
 export default function VideoBoard({ videos, channelUrl }: { videos: BoardVideo[]; channelUrl: string }) {
   const [sel, setSel] = useState(0);
   const [shown, setShown] = useState(20);
@@ -95,7 +87,6 @@ export default function VideoBoard({ videos, channelUrl }: { videos: BoardVideo[
         </div>
         <ul className="grid gap-3 md:grid-cols-2">
           {videos.slice(0, shown).map((v, i) => {
-            const t = tones[i % tones.length];
             const active = i === sel;
             return (
               <li key={v.yt}>
@@ -104,23 +95,28 @@ export default function VideoBoard({ videos, channelUrl }: { videos: BoardVideo[
                     setSel(i);
                     document.getElementById("featured")?.scrollIntoView({ behavior: "smooth" });
                   }}
-                  className={`group flex w-full items-center gap-5 p-4 text-left transition ${active ? "ring-2 ring-[#16384f]" : ""}`}
-                  style={{ background: t.bg }}
+                  className={`group flex w-full items-center gap-4 rounded-2xl border p-3 text-left transition duration-300 ${
+                    active
+                      ? "border-[#16384f] bg-[#16384f] text-white shadow-lg"
+                      : "border-[#16384f]/10 bg-white hover:-translate-y-0.5 hover:border-[#16384f]/25 hover:shadow-[0_10px_30px_-12px_rgba(22,56,79,.35)]"
+                  }`}
                 >
                   <img
                     src={`https://i.ytimg.com/vi/${v.yt}/mqdefault.jpg`}
                     alt=""
                     loading="lazy"
-                    className="h-[72px] w-[72px] shrink-0 object-cover"
+                    className="aspect-video w-32 shrink-0 rounded-xl object-cover"
                   />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-lg font-light text-[#16384f]">{v.title}</span>
-                    <span className="mt-1 block text-sm font-light" style={{ color: t.ink }}>
-                      {v.date}
-                    </span>
+                    <span className={`block truncate text-base font-medium ${active ? "text-white" : "text-[#16384f]"}`}>{v.title}</span>
+                    <span className={`mt-1 block text-sm ${active ? "text-white/60" : "text-[#16384f]/45"}`}>{v.date}</span>
                   </span>
-                  <span className="shrink-0 text-xs font-bold tracking-[0.2em] text-[#16384f] transition group-hover:translate-x-1">
-                    {active ? "PLAYING" : "WATCH →"}
+                  <span
+                    className={`shrink-0 rounded-full px-3 py-1.5 text-[11px] font-bold tracking-[0.15em] transition ${
+                      active ? "bg-white/15 text-white" : "text-[#0b8fc0] group-hover:bg-[#0b8fc0] group-hover:text-white"
+                    }`}
+                  >
+                    {active ? "▶ PLAYING" : "WATCH"}
                   </span>
                 </button>
               </li>
