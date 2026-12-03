@@ -3,7 +3,7 @@ import { type CoverVideo } from "./components/VideoCoverflow";
 import VideoTabs from "./components/VideoTabs";
 import { IMG } from "@/lib/images";
 import { WEEKLY } from "@/lib/weekly";
-import { HOME_TEXTS } from "@/lib/siteTexts";
+import { pickText, type TextKey } from "@/lib/siteTexts";
 import Image from "next/image";
 import TypingText from "./components/TypingText";
 
@@ -55,7 +55,7 @@ export default async function Home() {
     getBoardVideos(),
   ]);
   const saved = await getSiteTexts();
-  const text = (k: (typeof HOME_TEXTS)[number]["key"]) => saved[k] ?? HOME_TEXTS.find((t) => t.key === k)!.default;
+  const text = (k: TextKey) => pickText(saved, k);
   // 주보에서 자동으로 읽은 암송말씀이 더 최신이면 그것, 아니면 lib/weekly.ts
   const memory = autoMemory && autoMemory.date.slice(0, 10) >= WEEKLY.date ? autoMemory : WEEKLY;
   // 이번 주 말씀: DB(주보로 입력한 설교)와 유튜브 최신 주일 오전 영상 중 더 최근 것

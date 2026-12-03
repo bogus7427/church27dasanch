@@ -144,10 +144,10 @@ export async function getBoardVideos() {
   }));
 }
 
-/** 관리자 > 메인 문구 에서 고친 값 (site_settings 표). 없으면 기본값 */
+/** 관리자 > 메인 문구·인사말 에서 고친 값 (site_settings 표). 없으면 기본값 */
 export async function getSiteTexts() {
   "use cache";
   cacheLife("minutes");
-  const { data } = await supabase.from("site_settings").select("key,value").like("key", "home_%");
+  const { data } = await supabase.from("site_settings").select("key,value").or("key.like.home_%,key.like.greet_%");
   return Object.fromEntries((data ?? []).filter((r) => r.value).map((r) => [r.key as string, r.value as string]));
 }
