@@ -8,6 +8,7 @@ const YOUTUBE_CHANNEL_URL = "https://www.youtube.com/channel/UCkod_nlZU68XS0ZSjy
 /** 주보·다산칼럼: posts 표의 해당 분류 글. content = 본문 + 이미지 줄 (주보는 주소만, 칼럼은 "[이미지] 주소") */
 type Row = { id: number; title: string; content: string | null; created_at: string };
 const PAGE = 20;
+const VIDEO_MAX = 20;
 const VIDEO_BOARDS = ["찬양대", "찬양팀", "특별행사", "초청강의"]; // 유튜브 영상 게시판 → 아래 채널 안내
 const isVid = (l: string) => l.startsWith("[영상] ");
 const isImg = (l: string) => l.startsWith("[이미지] ") || /^https?:\/\/\S+\.(jpe?g|png|gif)$/i.test(l);
@@ -25,7 +26,8 @@ export default function Bulletin({ category = "주보" }: { category?: string })
       .order("created_at", { ascending: false })
       .range(0, 999)
       .then(({ data }) => {
-        const list = (data as Row[]) ?? [];
+        const all = (data as Row[]) ?? [];
+        const list = VIDEO_BOARDS.includes(category) ? all.slice(0, VIDEO_MAX) : all; // 영상 게시판은 최신 20개만
         setRows(list);
         if (list[0]) setOpen(list[0].id); // 최신 글은 펼쳐서 보여줌
       });
@@ -97,7 +99,9 @@ export default function Bulletin({ category = "주보" }: { category?: string })
       )}
       {VIDEO_BOARDS.includes(category) && (
         <p className="mt-10 rounded-2xl bg-cream px-6 py-5 text-center text-navy/70">
-          최근 영상만 올려두었습니다. 이전 영상은{" "}
+          이곳에는 최신 영상을 최대 {VIDEO_MAX}개까지만 자동으로 올립니다.
+          <br />
+          옛날 영상은{" "}
           <a href={YOUTUBE_CHANNEL_URL} target="_blank" rel="noreferrer" className="font-bold text-navy underline">
             다산교회 유튜브 채널
           </a>
