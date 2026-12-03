@@ -28,7 +28,7 @@ export default function Gallery({ photos }: { photos: Photo[] }) {
   );
   const [year, setYear] = useState(() => years[0] ?? "");
   const [active, setActive] = useState<number | null>(null);
-  const [openMonth, setOpenMonth] = useState<string | null>(null); // 누른 달만 펼침
+  const [openMonth, setOpenMonth] = useState<string | null>(null); // 고른 달 (없으면 가장 최근 달)
 
   const featured = photos.filter((p) => p.featured);
   const list = photos.filter((p) => !p.featured && p.taken_at.startsWith(year));
@@ -36,6 +36,7 @@ export default function Gallery({ photos }: { photos: Photo[] }) {
     photos.filter((p) => !p.featured && p.taken_at.startsWith(y)).length;
   // 보이는 사진을 월별로 묶기 (사진 순서 = list 순서 → 라이트박스 번호와 맞음)
   const months = byMonth(list);
+  const cur = months.find((x) => x.m === openMonth) ?? months[0]; // 처음엔 가장 최근 달
   const viewer = [...featured, ...list];
 
   const close = useCallback(() => setActive(null), []);
@@ -150,62 +151,77 @@ export default function Gallery({ photos }: { photos: Photo[] }) {
             </div>
           </div>
 
-          {months.map(({ m, items }) => (
-            <div key={m} className="border-b border-white/10">
+          {/* 달 카드를 나란히: 누르면 아래에 그 달 사진 */}
+          <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6">
+            {months.map(({ m, items }) => (
               <button
-                onClick={() => setOpenMonth(openMonth === m ? null : m)}
-                aria-expanded={openMonth === m}
-                className="group flex w-full items-center gap-4 py-6 text-left"
+                key={m}
+                onClick={() => setOpenMonth(m)}
+                aria-pressed={cur?.m === m}
+                className={`group relative aspect-square overflow-hidden rounded-2xl text-left ring-2 transition ${
+                  cur?.m === m
+                    ? "ring-gold"
+                    : "ring-transparent hover:ring-white/40"
+                }`}
               >
                 <img
                   src={items[0].p.image_url}
                   alt=""
                   loading="lazy"
-                  className="h-14 w-20 rounded-lg object-cover opacity-70 transition group-hover:opacity-100"
+                  className={`absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105 ${
+                    cur?.m === m ? "" : "opacity-60 group-hover:opacity-90"
+                  }`}
                 />
-                <span className="text-3xl font-extrabold tracking-tight transition group-hover:text-gold md:text-4xl">
-                  {Number(m)}월
-                </span>
-                <span className="text-sm text-white/40">
-                  사진 {items.length}장
-                </span>
-                <span
-                  className={`ml-auto text-2xl text-white/50 transition ${openMonth === m ? "rotate-180 text-gold" : ""}`}
-                >
-                  ⌄
+                <span className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
+                <span className="absolute bottom-3 left-3">
+                  <span className="block text-2xl font-extrabold md:text-3xl">
+                    {Number(m)}월
+                  </span>
+                  <span className="text-xs text-white/70">
+                    {items.length}장
+                  </span>
                 </span>
               </button>
-              {openMonth === m && (
-                <div className="grid gap-x-6 gap-y-12 pb-14 pt-2 sm:grid-cols-2 lg:grid-cols-3">
-                  {items.map(({ p, i }) => (
-                    <button
-                      key={p.id}
-                      onClick={() => setActive(featured.length + i)}
-                      className="group text-left"
-                    >
-                      <div className="overflow-hidden">
-                        <img
-                          src={p.image_url}
-                          alt={p.title}
-                          loading="lazy"
-                          className="aspect-video w-full object-cover grayscale-[30%] transition duration-500 group-hover:scale-105 group-hover:grayscale-0"
-                        />
-                      </div>
-                      <div className="mt-4 flex items-baseline justify-between gap-4">
-                        <p className="font-semibold">‘{p.title}’</p>
-                        <p className="shrink-0 font-mono text-xs text-white/40">
-                          {fmt(p.taken_at)}
-                        </p>
-                      </div>
-                      <p className="mt-1 text-xs tracking-[0.25em] text-white/40 group-hover:text-gold">
-                        {p.album.toUpperCase()} — VIEW PHOTO
+            ))}
+          </div>
+
+          {cur && (
+            <div className="mt-14">
+              <h3 className="mb-8 text-3xl font-extrabold tracking-tight md:text-4xl">
+                {year}년 {Number(cur.m)}월{" "}
+                <span className="text-base font-normal text-white/40">
+                  사진 {cur.items.length}장
+                </span>
+              </h3>
+              <div className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+                {cur.items.map(({ p, i }) => (
+                  <button
+                    key={p.id}
+                    onClick={() => setActive(featured.length + i)}
+                    className="group text-left"
+                  >
+                    <div className="overflow-hidden">
+                      <img
+                        src={p.image_url}
+                        alt={p.title}
+                        loading="lazy"
+                        className="aspect-video w-full object-cover grayscale-[30%] transition duration-500 group-hover:scale-105 group-hover:grayscale-0"
+                      />
+                    </div>
+                    <div className="mt-4 flex items-baseline justify-between gap-4">
+                      <p className="font-semibold">‘{p.title}’</p>
+                      <p className="shrink-0 font-mono text-xs text-white/40">
+                        {fmt(p.taken_at)}
                       </p>
-                    </button>
-                  ))}
-                </div>
-              )}
+                    </div>
+                    <p className="mt-1 text-xs tracking-[0.25em] text-white/40 group-hover:text-gold">
+                      {p.album.toUpperCase()} — VIEW PHOTO
+                    </p>
+                  </button>
+                ))}
+              </div>
             </div>
-          ))}
+          )}
           {list.length === 0 && (
             <p className="py-16 text-center text-white/40">
               이 해에 등록된 사진이 없습니다.
