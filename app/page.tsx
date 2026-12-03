@@ -46,7 +46,14 @@ const nextGen = [
 
 export default async function Home() {
   const [{ worships, news, sermons }, channel] = await Promise.all([getHomeData(), getChannelVideos()]);
-  const week = sermons[0]; // 가장 최근 주일 설교 (주보 말씀과 같음)
+  // 이번 주 말씀: DB(주보로 입력한 설교)와 유튜브 최신 주일 오전 영상 중 더 최근 것
+  const ytSun = channel.find((v) => /주일\s*오전|오전\s*예배|설교/.test(v.title));
+  const ytDate = ytSun?.title.match(/(20\d\d)\s*(\d{1,2})\s*(\d{1,2})/)?.slice(1).map((s, i) => (i ? s.padStart(2, "0") : s)).join("-") ?? ytSun?.preached_at.slice(0, 10);
+  const dbWeek = sermons[0];
+  const week =
+    ytSun && ytDate && (!dbWeek || ytDate > dbWeek.preached_at.slice(0, 10))
+      ? { title: "주일 오전예배 말씀", verse: null, preached_at: ytDate, video_url: ytSun.video_url }
+      : dbWeek;
   const cover: CoverVideo[] = channel
     .slice(0, 9)
     .map((v) => ({ yt: youtubeId(v.video_url) ?? "", title: v.title, date: fmt(v.preached_at) }))
