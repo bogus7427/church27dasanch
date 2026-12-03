@@ -7,21 +7,34 @@ import type { Photo } from "@/lib/queries";
 const PAGE = 30;
 const fmt = (d: string) => d.slice(0, 10).replaceAll("-", ".");
 
+/** 사진을 월별로 묶기 (i = 목록 안 번호) */
+function byMonth(list: Photo[]) {
+  const out: { m: string; items: { p: Photo; i: number }[] }[] = [];
+  list.forEach((p, i) => {
+    const m = p.taken_at.slice(5, 7);
+    if (out.at(-1)?.m !== m) out.push({ m, items: [] });
+    out.at(-1)!.items.push({ p, i });
+  });
+  return out;
+}
+
 export default function Gallery({ photos }: { photos: Photo[] }) {
-  const [filter, setFilter] = useState("ALL");
+  // 연도별로 나눠 보기 (기본: 가장 최근 연도)
+  const years = useMemo(() => [...new Set(photos.map((p) => p.taken_at.slice(0, 4)))].sort((a, b) => b.localeCompare(a)), [photos]);
+  const [year, setYear] = useState(() => years[0] ?? "");
   const [active, setActive] = useState<number | null>(null);
   const [shown, setShown] = useState(PAGE); // 사진이 많아서 30장씩 더 보기
 
-  const albums = useMemo(() => ["ALL", ...new Set(photos.map((p) => p.album))], [photos]);
   const featured = photos.filter((p) => p.featured);
-  const list = photos.filter((p) => !p.featured && (filter === "ALL" || p.album === filter));
+  const list = photos.filter((p) => !p.featured && p.taken_at.startsWith(year));
+  const count = (y: string) => photos.filter((p) => !p.featured && p.taken_at.startsWith(y)).length;
+  // 보이는 사진을 월별로 묶기 (사진 순서 = list 순서 → 라이트박스 번호와 맞음)
+  const months = byMonth(list.slice(0, shown));
   const viewer = [...featured, ...list];
 
   const close = useCallback(() => setActive(null), []);
-  const move = useCallback(
-    (d: number) => setActive((i) => (i === null ? i : (i + d + viewer.length) % viewer.length)),
-    [viewer.length],
-  );
+  const total = viewer.length;
+  const move = useCallback((d: number) => setActive((i) => (i === null ? i : (i + d + total) % total)), [total]);
 
   useEffect(() => {
     if (active === null) return;
@@ -81,46 +94,56 @@ export default function Gallery({ photos }: { photos: Photo[] }) {
             <h2 className="text-3xl font-extrabold tracking-tight md:text-4xl">
               MORE MOMENTS<span className="text-gold">.</span>
             </h2>
-            <div className="flex flex-wrap gap-2">
-              {albums.map((a) => (
+            <div className="flex flex-wrap gap-2" role="tablist" aria-label="연도">
+              {years.map((y) => (
                 <button
-                  key={a}
+                  key={y}
+                  role="tab"
+                  aria-selected={year === y}
                   onClick={() => {
-                    setFilter(a);
+                    setYear(y);
                     setShown(PAGE);
                   }}
-                  className={`rounded-full border px-4 py-1.5 text-xs tracking-widest transition ${
-                    filter === a ? "border-white bg-white text-black" : "border-white/20 text-white/60 hover:border-white/60"
+                  className={`rounded-full border px-5 py-2 text-sm font-semibold transition ${
+                    year === y ? "border-gold bg-gold text-white" : "border-white/20 text-white/60 hover:border-white/60 hover:text-white"
                   }`}
                 >
-                  {a}
+                  {y}년 <span className="ml-1 text-xs font-normal opacity-60">{count(y)}</span>
                 </button>
               ))}
             </div>
           </div>
 
-          <div className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-            {list.slice(0, shown).map((p, i) => (
-              <button key={p.id} onClick={() => setActive(featured.length + i)} className="group text-left">
-                <div className="overflow-hidden">
-                  <img
-                    src={p.image_url}
-                    alt={p.title}
-                    loading="lazy"
-                    className="aspect-video w-full object-cover grayscale-[30%] transition duration-500 group-hover:scale-105 group-hover:grayscale-0"
-                  />
-                </div>
-                <div className="mt-4 flex items-baseline justify-between gap-4">
-                  <p className="font-semibold">‘{p.title}’</p>
-                  <p className="shrink-0 font-mono text-xs text-white/40">{fmt(p.taken_at)}</p>
-                </div>
-                <p className="mt-1 text-xs tracking-[0.25em] text-white/40 group-hover:text-gold">
-                  {p.album.toUpperCase()} — VIEW PHOTO
-                </p>
-              </button>
-            ))}
-          </div>
-          {list.length === 0 && <p className="py-16 text-center text-white/40">이 앨범에 사진이 없습니다.</p>}
+          {months.map(({ m, items }) => (
+            <div key={m} className="mb-20 last:mb-0">
+              <h3 className="mb-8 flex items-baseline gap-3">
+                <span className="text-4xl font-extrabold tracking-tight md:text-5xl">{Number(m)}월</span>
+                <span className="text-sm text-white/40">{year}</span>
+              </h3>
+              <div className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+                {items.map(({ p, i }) => (
+                  <button key={p.id} onClick={() => setActive(featured.length + i)} className="group text-left">
+                    <div className="overflow-hidden">
+                      <img
+                        src={p.image_url}
+                        alt={p.title}
+                        loading="lazy"
+                        className="aspect-video w-full object-cover grayscale-[30%] transition duration-500 group-hover:scale-105 group-hover:grayscale-0"
+                      />
+                    </div>
+                    <div className="mt-4 flex items-baseline justify-between gap-4">
+                      <p className="font-semibold">‘{p.title}’</p>
+                      <p className="shrink-0 font-mono text-xs text-white/40">{fmt(p.taken_at)}</p>
+                    </div>
+                    <p className="mt-1 text-xs tracking-[0.25em] text-white/40 group-hover:text-gold">
+                      {p.album.toUpperCase()} — VIEW PHOTO
+                    </p>
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
+          {list.length === 0 && <p className="py-16 text-center text-white/40">이 해에 등록된 사진이 없습니다.</p>}
           {list.length > shown && (
             <div className="mt-16 text-center">
               <button
