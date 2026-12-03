@@ -71,17 +71,28 @@ export default async function InfoPage({ params }: { params: Promise<{ slug: str
               )}
               {slug === "logo" && page.info ? (
                 // 교회로고: 왼쪽 로고 · 오른쪽 의미 설명 (모바일은 위아래)
-                <div className="grid items-center gap-10 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:gap-14">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={page.images![0]} alt={page.title} className="mx-auto max-h-96 w-auto" />
-                  <dl className="divide-y divide-navy/10 rounded-3xl bg-cream/60 px-6 py-2 md:px-8">
-                    {page.info.map(([k, v]) => (
-                      <div key={k} className="py-4">
-                        <dt className="text-sm font-bold text-gold">{k}</dt>
-                        <dd className="mt-1 text-lg font-semibold text-navy">{v}</dd>
-                      </div>
+                <div className="grid items-center gap-12 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:gap-16">
+                  <div className="relative mx-auto grid aspect-square w-full max-w-sm place-items-center">
+                    <span className="absolute inset-4 rounded-full bg-[radial-gradient(circle,rgba(2,157,202,.14)_0%,rgba(158,199,73,.12)_45%,transparent_70%)]" />
+                    <span className="absolute inset-0 rounded-full border border-navy/5" />
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={page.images![0]} alt={page.title} className="relative max-h-80 w-auto drop-shadow-[0_18px_30px_rgba(22,56,79,.15)]" />
+                  </div>
+                  <ol>
+                    {page.info.map(([k, v], i) => (
+                      <li key={k} className="group flex items-center gap-6 border-b border-navy/10 py-5 first:pt-0 last:border-0">
+                        <span className="w-12 shrink-0 bg-gradient-to-br from-[#029dca] to-[#9ec749] bg-clip-text text-4xl font-extrabold leading-none text-transparent">
+                          {String(i + 1).padStart(2, "0")}
+                        </span>
+                        <span className="min-w-0">
+                          <span className="block text-xs font-semibold tracking-[0.2em] text-navy/40">{k}</span>
+                          <span className="mt-1 block text-xl font-bold tracking-tight text-navy transition group-hover:translate-x-1">
+                            {v.replace(/^\d+\.\s*/, "")}
+                          </span>
+                        </span>
+                      </li>
                     ))}
-                  </dl>
+                  </ol>
                 </div>
               ) : slug === "greeting" ? (
                 <div className="mb-8 flex justify-center">
