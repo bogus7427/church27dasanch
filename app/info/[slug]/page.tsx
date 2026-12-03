@@ -69,7 +69,21 @@ export default async function InfoPage({ params }: { params: Promise<{ slug: str
                   />
                 </div>
               )}
-              {slug === "greeting" || slug === "logo" ? (
+              {slug === "logo" && page.info ? (
+                // 교회로고: 왼쪽 로고 · 오른쪽 의미 설명 (모바일은 위아래)
+                <div className="grid items-center gap-10 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:gap-14">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={page.images![0]} alt={page.title} className="mx-auto max-h-96 w-auto" />
+                  <dl className="divide-y divide-navy/10 rounded-3xl bg-cream/60 px-6 py-2 md:px-8">
+                    {page.info.map(([k, v]) => (
+                      <div key={k} className="py-4">
+                        <dt className="text-sm font-bold text-gold">{k}</dt>
+                        <dd className="mt-1 text-lg font-semibold text-navy">{v}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              ) : slug === "greeting" ? (
                 <div className="mb-8 flex justify-center">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={page.images![0]} alt={page.title} className="max-h-80 w-auto" />
@@ -143,7 +157,7 @@ export default async function InfoPage({ params }: { params: Promise<{ slug: str
                   ))}
                 </div>
               )}
-              {page.info && (
+              {page.info && slug !== "logo" && (
                 <dl className="divide-y divide-navy/10">
                   {page.info.map(([k, v]) => (
                     <div key={k} className="grid grid-cols-[120px_1fr] py-3">
