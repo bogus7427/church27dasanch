@@ -3,10 +3,12 @@
 /* eslint-disable @next/next/no-img-element */
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
+const YOUTUBE_CHANNEL_URL = "https://www.youtube.com/channel/UCkod_nlZU68XS0ZSjyzvsog";
 
 /** 주보·다산칼럼: posts 표의 해당 분류 글. content = 본문 + 이미지 줄 (주보는 주소만, 칼럼은 "[이미지] 주소") */
 type Row = { id: number; title: string; content: string | null; created_at: string };
 const PAGE = 20;
+const VIDEO_BOARDS = ["찬양대", "찬양팀", "특별행사", "초청강의"]; // 유튜브 영상 게시판 → 아래 채널 안내
 const isVid = (l: string) => l.startsWith("[영상] ");
 const isImg = (l: string) => l.startsWith("[이미지] ") || /^https?:\/\/\S+\.(jpe?g|png|gif)$/i.test(l);
 
@@ -92,6 +94,15 @@ export default function Bulletin({ category = "주보" }: { category?: string })
             더 보기 ({shown} / {rows.length})
           </button>
         </div>
+      )}
+      {VIDEO_BOARDS.includes(category) && (
+        <p className="mt-10 rounded-2xl bg-cream px-6 py-5 text-center text-navy/70">
+          최근 영상만 올려두었습니다. 이전 영상은{" "}
+          <a href={YOUTUBE_CHANNEL_URL} target="_blank" rel="noreferrer" className="font-bold text-navy underline">
+            다산교회 유튜브 채널
+          </a>
+          에서 보실 수 있습니다.
+        </p>
       )}
     </div>
   );
