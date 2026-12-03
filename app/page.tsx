@@ -1,4 +1,4 @@
-import { getChannelVideos, getHomeData, getWeeklyMemory, youtubeId, YOUTUBE_CHANNEL_URL } from "@/lib/queries";
+import { getBoardVideos, getChannelVideos, getHomeData, getVideos, getWeeklyMemory, youtubeId, YOUTUBE_CHANNEL_URL } from "@/lib/queries";
 import { type CoverVideo } from "./components/VideoCoverflow";
 import VideoTabs from "./components/VideoTabs";
 import { IMG } from "@/lib/images";
@@ -46,7 +46,13 @@ const nextGen = [
 ];
 
 export default async function Home() {
-  const [{ worships, news, sermons }, channel, autoMemory] = await Promise.all([getHomeData(), getChannelVideos(), getWeeklyMemory()]);
+  const [{ worships, news, sermons }, channel, autoMemory, dbVideos, boardVideos] = await Promise.all([
+    getHomeData(),
+    getChannelVideos(),
+    getWeeklyMemory(),
+    getVideos(),
+    getBoardVideos(),
+  ]);
   // 주보에서 자동으로 읽은 암송말씀이 더 최신이면 그것, 아니면 lib/weekly.ts
   const memory = autoMemory && autoMemory.date.slice(0, 10) >= WEEKLY.date ? autoMemory : WEEKLY;
   // 이번 주 말씀: DB(주보로 입력한 설교)와 유튜브 최신 주일 오전 영상 중 더 최근 것
@@ -57,7 +63,14 @@ export default async function Home() {
     ytSun && ytDate && (!dbWeek || ytDate > dbWeek.preached_at.slice(0, 10))
       ? { title: "주일 오전예배 말씀", verse: null, preached_at: ytDate, video_url: ytSun.video_url }
       : dbWeek;
-  const cover: CoverVideo[] = channel
+  // DASAN TV: 유튜브 최신 + 설교 DB + 영상 게시판을 합쳐 최신순 (탭마다 최대 20개)
+  const seenYt = new Set<string>();
+  const cover: CoverVideo[] = [...channel, ...dbVideos, ...boardVideos]
+    .filter((v) => {
+      const id = youtubeId(v.video_url);
+      return !!id && !seenYt.has(id) && !!seenYt.add(id);
+    })
+    .sort((a, b) => b.preached_at.localeCompare(a.preached_at))
     .map((v) => ({ yt: youtubeId(v.video_url) ?? "", title: v.title, date: fmt(v.preached_at) }))
     .filter((v) => v.yt);
 

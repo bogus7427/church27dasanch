@@ -12,7 +12,7 @@ const CATS = [
 
 export default function VideoTabs({ videos, channelUrl }: { videos: CoverVideo[]; channelUrl: string }) {
   const [cat, setCat] = useState<(typeof CATS)[number][0]>("sermon");
-  const list = videos.filter((v) => isPraise(v.title) === (cat === "praise")).slice(0, 9);
+  const list = videos.filter((v) => isPraise(v.title) === (cat === "praise")).slice(0, 20); // 최신 20개
 
   return (
     <>

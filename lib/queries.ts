@@ -124,3 +124,22 @@ export async function getWeeklyMemory() {
   if (error || !data) return null; // 열이 아직 없으면(SQL 실행 전) 조용히 기본값 사용
   return { memory: data.memory as string, memoryRef: (data.memory_ref as string | null) ?? "", date: data.preached_at as string };
 }
+
+/** 게시판(찬양대·찬양팀·특별행사·초청강의)에 올라간 유튜브 영상 — 메인 DASAN TV 용 */
+export async function getBoardVideos() {
+  "use cache";
+  cacheLife("minutes");
+  const { data, error } = await supabase
+    .from("posts")
+    .select("title,content,created_at")
+    .in("category", ["찬양대", "찬양팀", "특별행사", "초청강의"])
+    .ilike("content", "%[영상]%")
+    .order("created_at", { ascending: false })
+    .limit(80);
+  if (error) console.error("[supabase]", error.message);
+  return (data ?? []).map((p) => ({
+    title: p.title as string,
+    video_url: (p.content as string).match(/\[영상\]\s*(\S+)/)?.[1] ?? null,
+    preached_at: p.created_at as string,
+  }));
+}
