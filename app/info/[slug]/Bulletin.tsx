@@ -34,7 +34,7 @@ export default function Bulletin({ category = "주보" }: { category?: string })
         const all = (data as Row[]) ?? [];
         const list = VIDEO_BOARDS.includes(category) ? all.slice(0, VIDEO_MAX) : all; // 영상 게시판은 최신 20개만
         setRows(list);
-        if (list[0] && !isMemberBoard(category)) setOpen(list[0].id); // 최신 글은 펼쳐서 보여줌 (다산칼럼은 눌렀을 때만)
+        if (list[0] && !isMemberBoard(category) && category !== "주보") setOpen(list[0].id); // 영상 게시판만 최신 글 펼침 (주보·회원 게시판은 눌렀을 때만)
       });
   }, [category]);
 
