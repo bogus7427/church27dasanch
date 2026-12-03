@@ -1,5 +1,6 @@
 /** 찬양팀 이름: 제목 괄호 안 이름, 없으면 금요 → 코람데오, 그 외 → 로이 */
 export function praiseTeam(title: string) {
+  if (/쇼파르/.test(title)) return "청년부 쇼파르워십"; // 청년부 찬양팀
   const p = title.match(/[(（]([^)）]+)[)）]/)?.[1]?.trim();
   if (p) return p;
   return /금요/.test(title) ? "코람데오" : "로이";
