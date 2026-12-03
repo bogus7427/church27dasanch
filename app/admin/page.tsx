@@ -109,6 +109,7 @@ export default function AdminPage() {
     );
 
   const tabs: [Tab, string][] = [
+    ["bulletin", "주보 올리기"],
     ...TABLES.map((t) => [t.table, t.label] as [Tab, string]),
     ["comments", "댓글"],
     ["members", "회원"],
@@ -133,7 +134,9 @@ export default function AdminPage() {
       </div>
 
       <div className="mt-8">
-        {tab === "settings" ? (
+        {tab === "bulletin" ? (
+          <BulletinUpload />
+        ) : tab === "settings" ? (
           <Settings />
         ) : tab === "members" ? (
           <Members />
@@ -526,6 +529,77 @@ const SNS_KEYS: [string, string, string][] = [
   ["sns_threads", "쓰레드", "https://www.threads.net/@계정"],
   ["sns_kakao", "카카오채널", "https://pf.kakao.com/_xxxxx"],
 ];
+
+// ─── 주보 올리기 (올리면 설교·암송말씀을 자동으로 읽어 메인에 반영) ─────────────
+function BulletinUpload() {
+  const sunday = () => {
+    const d = new Date();
+    d.setDate(d.getDate() - d.getDay()); // 이번 주(지난) 주일
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  };
+  const [date, setDate] = useState(sunday);
+  const [files, setFiles] = useState<File[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!files.length) return setMsg({ ok: false, text: "주보 이미지를 골라주세요." });
+    setBusy(true);
+    setMsg({ ok: true, text: "올리는 중… 주보 글자를 읽느라 30초쯤 걸릴 수 있어요." });
+    const form = new FormData();
+    form.append("date", date);
+    // 글자가 읽히도록 크게(긴 쪽 2000px) 유지하면서 용량만 줄이기
+    for (const f of files) form.append("files", await shrinkImage(f, 2000, 0.85));
+    const { data: s } = await supabase.auth.getSession();
+    const res = await fetch("/api/admin/bulletin", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${s.session?.access_token ?? ""}` },
+      body: form,
+    });
+    const j = (await res.json().catch(() => ({}))) as {
+      error?: string;
+      syncFailed?: boolean;
+      sync?: { msg?: string; error?: string; info?: { title?: string; verse?: string; memory?: string; memoryRef?: string } };
+    };
+    setBusy(false);
+    if (!res.ok) return setMsg({ ok: false, text: j.error ?? "올리지 못했습니다." });
+    setFiles([]);
+    const i = j.sync?.info;
+    setMsg(
+      i?.title || i?.memory
+        ? { ok: true, text: `주보를 올렸습니다. 읽은 내용 → 설교: ${i.title ?? "-"} (${i.verse ?? "-"}) / 암송말씀: ${i.memory ?? "-"} (${i.memoryRef ?? "-"}). 틀린 글자는 '설교' 탭에서 고쳐주세요.` }
+        : { ok: !j.syncFailed, text: `주보는 올렸습니다. 자동 읽기: ${j.sync?.msg ?? j.sync?.error ?? "결과 없음"}` },
+    );
+  }
+
+  return (
+    <form onSubmit={submit} className="max-w-xl space-y-4 rounded-2xl bg-white p-8">
+      <p className="text-sm text-navy/60">
+        주보 사진(앞·뒷면)을 올리면 주보 메뉴에 올라가고, 설교 제목·본문·암송말씀을 자동으로 읽어 메인 화면에 바로 반영합니다.
+      </p>
+      <label className="block">
+        <span className="mb-1.5 block text-sm text-navy/60">주보 날짜 (주일)</span>
+        <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={input} required />
+      </label>
+      <label className="block">
+        <span className="mb-1.5 block text-sm text-navy/60">주보 이미지 (여러 장 선택 가능, 순서대로)</span>
+        <input type="file" accept="image/*" multiple onChange={(e) => setFiles([...(e.target.files ?? [])])} className={input} />
+      </label>
+      {files.length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          {files.map((f, i) => (
+            <img key={i} src={URL.createObjectURL(f)} alt="" className="h-28 rounded-lg border border-navy/10 object-cover" />
+          ))}
+        </div>
+      )}
+      <button disabled={busy} className="btn rounded-full bg-navy px-6 py-2.5 text-white disabled:opacity-50">
+        {busy ? "올리는 중…" : "주보 올리기"}
+      </button>
+      {msg && <p className={`text-sm ${msg.ok ? "text-[#3fa58a]" : "text-red-600"}`}>{msg.text}</p>}
+    </form>
+  );
+}
 
 function Settings() {
   const [vals, setVals] = useState<Record<string, string>>({});
