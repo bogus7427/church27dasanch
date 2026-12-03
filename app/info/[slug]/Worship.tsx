@@ -35,26 +35,51 @@ const GROUPS: { h: string; en: string; rows: Row[] }[] = [
 
 export default function Worship() {
   return (
-    <div className="space-y-14">
-      {GROUPS.map((g) => (
-        <section key={g.h}>
-          <div className="mb-5 flex items-baseline gap-3 border-b-2 border-navy pb-3">
-            <h2 className="text-2xl font-extrabold text-navy">{g.h}</h2>
-            <span className="text-xs font-bold uppercase tracking-widest text-gold">{g.en}</span>
+    <div className="space-y-16">
+      {GROUPS.map((g, gi) => (
+        <section key={g.h} className="grid gap-6 md:grid-cols-[200px_1fr] md:gap-10">
+          {/* 왼쪽: 구분 */}
+          <div className="md:pt-2">
+            <span className="text-xs font-bold uppercase tracking-[0.3em] text-gold">{g.en}</span>
+            <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-navy">{g.h}</h2>
+            <span className="mt-4 block h-1 w-10 rounded-full bg-gradient-to-r from-[#029dca] to-[#9ec749]" />
           </div>
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+
+          {/* 오른쪽: 시간표 */}
+          <ul className={`overflow-hidden rounded-3xl ${gi === 0 ? "bg-navy text-white shadow-[0_24px_50px_-28px_rgba(22,56,79,.8)]" : "border border-navy/10 bg-white"}`}>
             {g.rows.map(([name, day, time, place]) => (
-              <li key={name} className="rounded-2xl border border-navy/10 bg-cream/60 p-6">
-                <p className="font-bold text-navy">{name}</p>
-                <p className="mt-3 text-sm text-navy/50">{day}</p>
-                <p className="text-3xl font-extrabold leading-tight text-gold">{time}</p>
-                <p className="mt-3 inline-block rounded-full bg-white px-3 py-1 text-sm text-navy/70">📍 {place}</p>
+              <li
+                key={name}
+                className={`grid grid-cols-[1fr_auto] items-center gap-4 px-6 py-5 transition sm:grid-cols-[160px_1fr_auto] sm:px-8 ${
+                  gi === 0 ? "border-t border-white/10 first:border-0 hover:bg-white/5" : "border-t border-navy/5 first:border-0 hover:bg-cream/60"
+                }`}
+              >
+                <p className={`order-2 text-right text-2xl font-extrabold tracking-tight sm:order-none sm:text-left sm:text-3xl ${gi === 0 ? "text-[#9fe0f2]" : "text-gold"}`}>
+                  {time}
+                </p>
+                <div className="order-1 sm:order-none">
+                  <p className={`text-lg font-bold ${gi === 0 ? "text-white" : "text-navy"}`}>{name}</p>
+                  <p className={`text-sm ${gi === 0 ? "text-white/50" : "text-navy/45"}`}>{day}</p>
+                </div>
+                <span
+                  className={`order-3 col-span-2 w-fit rounded-full px-3 py-1 text-xs font-semibold sm:col-span-1 ${
+                    gi === 0 ? "bg-white/10 text-white/80" : "bg-cream text-navy/60"
+                  }`}
+                >
+                  {place}
+                </span>
               </li>
             ))}
           </ul>
         </section>
       ))}
-      <p className="text-center text-sm text-navy/50">문의 054-956-0691</p>
+
+      <p className="text-center text-navy/50">
+        예배 문의{" "}
+        <a href="tel:054-956-0691" className="font-bold text-navy underline-offset-4 hover:underline">
+          054-956-0691
+        </a>
+      </p>
     </div>
   );
 }

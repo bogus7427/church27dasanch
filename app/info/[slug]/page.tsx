@@ -133,23 +133,31 @@ export default async function InfoPage({ params }: { params: Promise<{ slug: str
                   ))}
                 </div>
               )}
-              {page.places?.map(([floor, rooms]) => (
-                <div key={floor} className="mb-14">
-                  <h2 className="mb-6 border-b-2 border-navy pb-3 text-2xl font-extrabold text-navy">{floor}</h2>
-                  <div className="grid gap-x-6 gap-y-8 sm:grid-cols-2 md:grid-cols-3">
+              {page.places?.map(([floor, rooms], fi) => (
+                <div key={floor} className="mb-20 last:mb-0">
+                  {/* 층 제목 */}
+                  <div className="mb-8 flex items-center gap-4">
+                    <span className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-[#029dca] to-[#9ec749] text-lg font-extrabold text-white shadow-md">
+                      {fi + 1}
+                    </span>
+                    <h2 className="text-2xl font-extrabold tracking-tight text-navy md:text-3xl">{floor}</h2>
+                    <span className="h-px flex-1 bg-navy/10" />
+                    <span className="text-sm text-navy/40">{rooms.length}곳</span>
+                  </div>
+                  <div className="grid gap-5 sm:grid-cols-2 md:grid-cols-3">
                     {rooms.flatMap(([name, nums]) =>
                       nums.map((n, i) => (
-                        <figure key={n}>
+                        <figure key={n} className="group relative overflow-hidden rounded-2xl bg-navy/5 shadow-sm">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
                             src={`/info/facility-${n}.jpg`}
                             alt={name}
                             loading="lazy"
-                            className="aspect-[3/2] w-full rounded-xl object-cover"
+                            className="aspect-[4/3] w-full object-cover transition duration-700 group-hover:scale-105"
                           />
-                          <figcaption className="mt-3 font-bold text-navy">
+                          <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent px-5 pb-4 pt-12 text-lg font-bold text-white">
                             {name}
-                            {nums.length > 1 && <span className="ml-1 font-normal text-navy/40">{i + 1}</span>}
+                            {nums.length > 1 && <span className="ml-2 text-sm font-normal text-white/60">{i + 1}</span>}
                           </figcaption>
                         </figure>
                       )),
