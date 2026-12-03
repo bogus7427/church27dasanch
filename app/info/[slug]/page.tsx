@@ -9,7 +9,7 @@ import Mission from "./Mission";
 import Bulletin from "./Bulletin";
 
 // 기존 홈페이지에서 가져온 글을 보여주는 메뉴 → posts 표의 분류
-const BOARD_CATEGORY: Record<string, string> = { bulletin: "주보", column: "다산칼럼", lecture: "초청강의", event: "특별행사", choir: "찬양대", praise: "찬양팀" };
+const BOARD_CATEGORY: Record<string, string> = { bulletin: "주보", column: "다산칼럼", lecture: "초청강의", event: "특별행사", choir: "찬양대", praise: "찬양팀", members: "교우소식", prayer: "중보기도" };
 
 export function generateStaticParams() {
   return SECTIONS.flatMap((s) => s.pages.filter((p) => !p.href).map((p) => ({ slug: p.slug })));

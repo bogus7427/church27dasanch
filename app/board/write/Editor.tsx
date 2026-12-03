@@ -7,21 +7,20 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { shrinkImage } from "@/lib/shrinkImage";
 import { useProfile } from "@/lib/useProfile";
+import { MEMBER_BOARDS, isMemberBoard } from "@/lib/memberBoards";
 
 export const NEWS_CATEGORIES = ["공지", "행사", "교육", "새가족", "나눔"];
 const input = "w-full rounded-xl border border-navy/15 bg-white px-4 py-3.5 text-navy outline-none transition placeholder:text-navy/30 focus:border-navy";
 
 /** 교회소식 글쓰기·수정 (관리자). 사진은 줄여서 photos 저장소에 올리고 본문에 "[이미지] 주소" 줄로 저장 */
-export const COLUMN = "다산칼럼";
-
 export default function Editor() {
   const router = useRouter();
   const params = useSearchParams();
   const editId = Number(params.get("id")) || null;
   const { isAdmin, canComment, loading, profile, user } = useProfile();
-  const [category, setCategory] = useState(params.get("cat") === COLUMN ? COLUMN : NEWS_CATEGORIES[0]);
-  const isColumn = category === COLUMN; // 다산칼럼은 회원 누구나 (본인 글만 수정)
-  const back = isColumn ? { href: "/info/column", label: "다산칼럼" } : { href: "/board", label: "교회소식" };
+  const [category, setCategory] = useState(isMemberBoard(params.get("cat") ?? "") ? params.get("cat")! : NEWS_CATEGORIES[0]);
+  const isColumn = isMemberBoard(category); // 다산칼럼·교우소식·중보기도는 회원 누구나 (본인 글만 수정)
+  const back = isColumn ? { href: MEMBER_BOARDS[category], label: category } : { href: "/board", label: "교회소식" };
   const [title, setTitle] = useState("");
   const [text, setText] = useState("");
   const [imgs, setImgs] = useState<string[]>([]);
@@ -95,7 +94,7 @@ export default function Editor() {
       <Link href={back.href} className="text-sm text-navy/50 hover:text-navy">
         ← {back.label}
       </Link>
-      <h1 className="text-4xl text-navy">{isColumn ? (editId ? "칼럼 수정" : "칼럼 쓰기") : editId ? "소식 수정" : "소식 올리기"}</h1>
+      <h1 className="text-4xl text-navy">{isColumn ? `${category} ${editId ? "수정" : "글쓰기"}` : editId ? "소식 수정" : "소식 올리기"}</h1>
 
       {!isColumn && (
       <div>

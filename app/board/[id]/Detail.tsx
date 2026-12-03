@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import Comments from "../../components/Comments";
 import { useProfile } from "@/lib/useProfile";
+import { MEMBER_BOARDS, isMemberBoard } from "@/lib/memberBoards";
 
 type Post = {
   id: number;
@@ -29,7 +30,7 @@ export default function Detail() {
     if (!confirm("이 글을 삭제할까요?")) return;
     const { error } = await supabase.from("posts").delete().eq("id", Number(id));
     if (error) return alert(`삭제하지 못했습니다: ${error.message}`);
-    router.push(post?.category === "다산칼럼" ? "/info/column" : "/board");
+    router.push(post && isMemberBoard(post.category) ? MEMBER_BOARDS[post.category] : "/board");
   }
 
   useEffect(() => {
@@ -55,10 +56,10 @@ export default function Detail() {
   return (
     <article className="mx-auto max-w-3xl px-5 py-20">
       <div className="flex items-center justify-between">
-        <Link href={post.category === "다산칼럼" ? "/info/column" : "/board"} className="text-sm text-navy/50 hover:text-navy">
-          ← {post.category === "다산칼럼" ? "다산칼럼" : "교회소식"}
+        <Link href={isMemberBoard(post.category) ? MEMBER_BOARDS[post.category] : "/board"} className="text-sm text-navy/50 hover:text-navy">
+          ← {isMemberBoard(post.category) ? post.category : "교회소식"}
         </Link>
-        {(isAdmin || (post.category === "다산칼럼" && !!user && post.author_id === user.id)) && (
+        {(isAdmin || (isMemberBoard(post.category) && !!user && post.author_id === user.id)) && (
           <span className="flex gap-2 text-sm">
             <Link href={`/board/write?id=${post.id}`} className="rounded-full border border-navy/20 px-4 py-1.5 text-navy hover:bg-cream">
               수정

@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { useProfile } from "@/lib/useProfile";
+import { isMemberBoard } from "@/lib/memberBoards";
 const YOUTUBE_CHANNEL_URL = "https://www.youtube.com/channel/UCkod_nlZU68XS0ZSjyzvsog";
 
 /** 주보·다산칼럼: posts 표의 해당 분류 글. content = 본문 + 이미지 줄 (주보는 주소만, 칼럼은 "[이미지] 주소") */
@@ -20,7 +21,7 @@ export default function Bulletin({ category = "주보" }: { category?: string })
   const [open, setOpen] = useState<number | null>(null);
   const [shown, setShown] = useState(PAGE);
   const { user, isAdmin, canComment } = useProfile();
-  const isColumn = category === "다산칼럼"; // 회원 누구나 글쓰기
+  const isColumn = isMemberBoard(category); // 다산칼럼·교우소식·중보기도: 회원 누구나 글쓰기
 
   useEffect(() => {
     supabase
@@ -33,19 +34,19 @@ export default function Bulletin({ category = "주보" }: { category?: string })
         const all = (data as Row[]) ?? [];
         const list = VIDEO_BOARDS.includes(category) ? all.slice(0, VIDEO_MAX) : all; // 영상 게시판은 최신 20개만
         setRows(list);
-        if (list[0] && category !== "다산칼럼") setOpen(list[0].id); // 최신 글은 펼쳐서 보여줌 (다산칼럼은 눌렀을 때만)
+        if (list[0] && !isMemberBoard(category)) setOpen(list[0].id); // 최신 글은 펼쳐서 보여줌 (다산칼럼은 눌렀을 때만)
       });
   }, [category]);
 
   if (rows === null) return <p className="py-16 text-center text-navy/40">불러오는 중…</p>;
   const writeBtn = isColumn && (
     <div className="mb-4 flex items-center justify-end gap-3">
-      {!canComment && <span className="text-sm text-navy/40">회원이면 누구나 칼럼을 쓸 수 있습니다.</span>}
+      {!canComment && <span className="text-sm text-navy/40">회원이면 누구나 글을 쓸 수 있습니다.</span>}
       <Link
         href={canComment ? `/board/write?cat=${encodeURIComponent(category)}` : "/login"}
         className="btn rounded-full bg-navy px-6 py-2.5 text-white hover:bg-gold"
       >
-        {canComment ? "칼럼 쓰기" : "로그인"}
+        {canComment ? "글쓰기" : "로그인"}
       </Link>
     </div>
   );
