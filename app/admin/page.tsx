@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { shrinkImage } from "@/lib/shrinkImage";
+import { HOME_TEXTS } from "@/lib/siteTexts";
 import { ROLE_LABEL, useProfile, type Role } from "@/lib/useProfile";
 
 // ─── 테이블 설정: 여기만 고치면 관리자 화면 항목이 바뀝니다 ───────────────
@@ -113,6 +114,7 @@ export default function AdminPage() {
     ...TABLES.map((t) => [t.table, t.label] as [Tab, string]),
     ["comments", "댓글"],
     ["members", "회원"],
+    ["texts", "메인 문구"],
     ["settings", "SNS 설정"],
   ];
 
@@ -136,6 +138,8 @@ export default function AdminPage() {
       <div className="mt-8">
         {tab === "bulletin" ? (
           <BulletinUpload />
+        ) : tab === "texts" ? (
+          <HomeTexts />
         ) : tab === "settings" ? (
           <Settings />
         ) : tab === "members" ? (
@@ -595,6 +599,53 @@ function BulletinUpload() {
       )}
       <button disabled={busy} className="btn rounded-full bg-navy px-6 py-2.5 text-white disabled:opacity-50">
         {busy ? "올리는 중…" : "주보 올리기"}
+      </button>
+      {msg && <p className={`text-sm ${msg.ok ? "text-[#3fa58a]" : "text-red-600"}`}>{msg.text}</p>}
+    </form>
+  );
+}
+
+// ─── 메인 문구 (site_settings 표, 비우면 기본 문구) ─────────────────────────
+function HomeTexts() {
+  const [vals, setVals] = useState<Record<string, string>>({});
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    supabase
+      .from("site_settings")
+      .select("key,value")
+      .like("key", "home_%")
+      .then(({ data }) => {
+        const got = Object.fromEntries((data ?? []).map((r) => [r.key, r.value ?? ""]));
+        setVals(Object.fromEntries(HOME_TEXTS.map((t) => [t.key, got[t.key] || t.default])));
+      });
+  }, []);
+
+  async function save(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    const rows = HOME_TEXTS.map((t) => ({ key: t.key, label: t.label, value: (vals[t.key] ?? "").trim(), updated_at: new Date().toISOString() }));
+    const { error } = await supabase.from("site_settings").upsert(rows);
+    setBusy(false);
+    setMsg(error ? { ok: false, text: error.message } : { ok: true, text: "저장했습니다. 메인 화면에 1분 안에 반영됩니다." });
+  }
+
+  return (
+    <form onSubmit={save} className="max-w-2xl space-y-4 rounded-2xl bg-white p-8">
+      <p className="text-sm text-navy/60">메인 화면 성경 사진 옆에 나오는 글입니다. 비워두면 처음 문구로 돌아갑니다. 줄바꿈도 그대로 보입니다.</p>
+      {HOME_TEXTS.map((t) => (
+        <label key={t.key} className="block">
+          <span className="mb-1.5 block text-sm text-navy/60">{t.label}</span>
+          {t.multiline ? (
+            <textarea className={`${input} min-h-48 leading-7`} value={vals[t.key] ?? ""} onChange={(e) => setVals((v) => ({ ...v, [t.key]: e.target.value }))} />
+          ) : (
+            <input className={input} value={vals[t.key] ?? ""} onChange={(e) => setVals((v) => ({ ...v, [t.key]: e.target.value }))} />
+          )}
+        </label>
+      ))}
+      <button disabled={busy} className="btn rounded-full bg-navy px-6 py-2.5 text-white disabled:opacity-50">
+        {busy ? "저장 중…" : "저장"}
       </button>
       {msg && <p className={`text-sm ${msg.ok ? "text-[#3fa58a]" : "text-red-600"}`}>{msg.text}</p>}
     </form>

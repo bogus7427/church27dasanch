@@ -1,8 +1,9 @@
-import { getBoardVideos, getChannelVideos, getHomeData, getVideos, getWeeklyMemory, youtubeId, YOUTUBE_CHANNEL_URL } from "@/lib/queries";
+import { getBoardVideos, getChannelVideos, getHomeData, getSiteTexts, getVideos, getWeeklyMemory, youtubeId, YOUTUBE_CHANNEL_URL } from "@/lib/queries";
 import { type CoverVideo } from "./components/VideoCoverflow";
 import VideoTabs from "./components/VideoTabs";
 import { IMG } from "@/lib/images";
 import { WEEKLY } from "@/lib/weekly";
+import { HOME_TEXTS } from "@/lib/siteTexts";
 import Image from "next/image";
 import TypingText from "./components/TypingText";
 
@@ -53,6 +54,8 @@ export default async function Home() {
     getVideos(),
     getBoardVideos(),
   ]);
+  const saved = await getSiteTexts();
+  const text = (k: (typeof HOME_TEXTS)[number]["key"]) => saved[k] ?? HOME_TEXTS.find((t) => t.key === k)!.default;
   // 주보에서 자동으로 읽은 암송말씀이 더 최신이면 그것, 아니면 lib/weekly.ts
   const memory = autoMemory && autoMemory.date.slice(0, 10) >= WEEKLY.date ? autoMemory : WEEKLY;
   // 이번 주 말씀: DB(주보로 입력한 설교)와 유튜브 최신 주일 오전 영상 중 더 최근 것
@@ -210,12 +213,8 @@ export default async function Home() {
         <div className="mx-auto mt-6 grid max-w-6xl overflow-hidden rounded-[2rem] bg-cream md:grid-cols-2">
           <div className="min-h-72 bg-cover bg-center" style={{ backgroundImage: `url(${IMG.bible})` }} />
           <div className="p-10 text-center md:p-14 md:text-left">
-          <p className="text-lg leading-9 text-navy/80 md:text-xl">
-            예수님의 보혈이 죄와 허물로 죽었던 우리를 살리셨고 영원한 생명을 주셨습니다. 이제 예수님을 평생 우리들의 삶의
-            주인으로 삼고, 어제보다 나은 오늘, 오늘보다 나은 내일을 살아가는 모든 분들이 되기를 바랍니다. 다산교회는
-            여러분들의 신앙이 성숙될 수 있도록 최선을 다해 도와드리겠습니다.
-          </p>
-          <p className="mt-6 font-semibold text-navy">담임목사 김준영</p>
+          <p className="whitespace-pre-line text-lg leading-9 text-navy/80 md:text-xl">{text("home_greeting")}</p>
+          <p className="mt-6 font-semibold text-navy">{text("home_greeting_name")}</p>
           </div>
         </div>
       </section>

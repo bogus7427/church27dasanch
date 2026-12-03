@@ -143,3 +143,11 @@ export async function getBoardVideos() {
     preached_at: p.created_at as string,
   }));
 }
+
+/** 관리자 > 메인 문구 에서 고친 값 (site_settings 표). 없으면 기본값 */
+export async function getSiteTexts() {
+  "use cache";
+  cacheLife("minutes");
+  const { data } = await supabase.from("site_settings").select("key,value").like("key", "home_%");
+  return Object.fromEntries((data ?? []).filter((r) => r.value).map((r) => [r.key as string, r.value as string]));
+}
