@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { SECTIONS, findPage } from "@/lib/sitePages";
 import { HISTORY } from "@/lib/history";
 import Greeting from "./Greeting";
+import Organization from "./Organization";
 import Worship from "./Worship";
 import NextGen from "./NextGen";
 import Mission from "./Mission";
@@ -47,6 +48,8 @@ export default async function InfoPage({ params }: { params: Promise<{ slug: str
             <Worship />
           ) : slug === "greeting" ? (
             <Greeting />
+          ) : slug === "organization" ? (
+            <Organization page={page} />
           ) : page.kind === "board" ? (
             <>
               <div className="grid grid-cols-[60px_1fr_100px] border-y-2 border-navy py-3 text-center text-sm font-bold text-navy">
