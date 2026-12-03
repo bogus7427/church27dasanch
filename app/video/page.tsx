@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getChannelVideos, getVideos, youtubeId, YOUTUBE_CHANNEL_URL } from "@/lib/queries";
+import { classify } from "@/lib/classifyVideo";
 import SectionNav, { PageTitle } from "@/app/components/SectionNav";
 import VideoBoard, { type BoardVideo } from "./VideoBoard";
 
@@ -11,7 +12,7 @@ export default async function VideoPage() {
   // DB(설교 본문 포함) + 채널 최신 영상 합치기, 같은 영상은 DB 우선
   const [db, channel] = await Promise.all([getVideos(), getChannelVideos()]);
   const seen = new Set<string>();
-  const videos: BoardVideo[] = [...db, ...channel]
+  const videos: BoardVideo[] = [...db, ...channel.filter((v) => !classify(v.title))] // 찬양대·특별행사·초청강의 영상은 각 메뉴로
     .map((v) => ({ yt: youtubeId(v.video_url) ?? "", title: v.title, date: v.preached_at, verse: v.verse }))
     .filter((v) => v.yt && !seen.has(v.yt) && !!seen.add(v.yt))
     .sort((a, b) => b.date.localeCompare(a.date))
