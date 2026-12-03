@@ -20,7 +20,7 @@ export default function BoardPage() {
       supabase
         .from("posts")
         .select("id,category,title,author_name,created_at")
-        .not("category", "in", "(주보,다산칼럼,초청강의,특별행사,찬양대)") // 이 분류들은 각 메뉴에서만
+        .not("category", "in", "(주보,다산칼럼,초청강의,특별행사,찬양대,찬양팀)") // 이 분류들은 각 메뉴에서만
         .order("created_at", { ascending: false })
         .limit(200),
     ]).then(([n, b]) => {

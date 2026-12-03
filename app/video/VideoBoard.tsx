@@ -15,61 +15,24 @@ const tones = [
   { bg: "#e3f1f6", ink: "#16384f" },
 ];
 
-// 영상 분류: 제목에 "찬양"이 있으면 찬양(찬양대·찬양단), 나머지는 예배·설교
-const CATS = [
-  ["sermon", "예배 · 설교"],
-  ["praise", "찬양"],
-  ["all", "전체"],
-] as const;
-type Cat = (typeof CATS)[number][0];
-const isPraise = (t: string) => /찬양|워십|worship/i.test(t);
-
-export default function VideoBoard({ videos: all, channelUrl }: { videos: BoardVideo[]; channelUrl: string }) {
-  const [cat, setCat] = useState<Cat>("sermon");
+export default function VideoBoard({ videos, channelUrl }: { videos: BoardVideo[]; channelUrl: string }) {
   const [sel, setSel] = useState(0);
   const [shown, setShown] = useState(20);
-  const videos = cat === "all" ? all : all.filter((v) => isPraise(v.title) === (cat === "praise"));
   const cur = videos[sel];
-  const pick = (c: Cat) => {
-    setCat(c);
-    setSel(0);
-    setShown(20);
-  };
-  const tabs = (
-    <div className="mx-auto flex max-w-6xl flex-wrap justify-center gap-2 px-5 pb-10" role="tablist" aria-label="영상 분류">
-      {CATS.map(([k, l]) => (
-        <button
-          key={k}
-          role="tab"
-          aria-selected={cat === k}
-          onClick={() => pick(k)}
-          className={`rounded-full px-6 py-2.5 text-base font-semibold transition ${
-            cat === k ? "bg-[#16384f] text-white" : "bg-[#e3eef0] text-[#16384f]/70 hover:bg-[#b9d3d9]"
-          }`}
-        >
-          {l} <span className="ml-1 text-sm opacity-60">{k === "all" ? all.length : all.filter((v) => isPraise(v.title) === (k === "praise")).length}</span>
-        </button>
-      ))}
-    </div>
-  );
 
   if (!cur) {
     return (
-      <>
-      {all.length > 0 && tabs}
       <p className="px-5 py-32 text-center font-light text-[#16384f]/60">
         영상을 불러오지 못했습니다.{" "}
         <a href={channelUrl} target="_blank" rel="noreferrer" className="underline">
           유튜브 채널에서 보기
         </a>
       </p>
-      </>
     );
   }
 
   return (
     <>
-      {tabs}
       {/* FEATURED: 영상 + 설명 2단 */}
       <section id="featured" className="mx-auto grid max-w-6xl scroll-mt-20 items-center gap-10 px-5 pb-24 pt-4 md:grid-cols-[1.4fr_1fr] md:gap-16">
         <div>

@@ -2,7 +2,7 @@ import "server-only";
 import { revalidatePath } from "next/cache";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { getChannelVideos, youtubeId } from "@/lib/queries";
-import { classify } from "@/lib/classifyVideo";
+import { classify, praiseTeam } from "@/lib/classifyVideo";
 
 /** "다산교회2026 11 29 헤세드 찬양대 찬양" → 날짜 "2026-11-29", 제목 "헤세드 찬양대 찬양" */
 function parse(raw: string, published: string) {
@@ -19,7 +19,7 @@ function parse(raw: string, published: string) {
   return { date, title };
 }
 
-/** 유튜브 채널 최신 영상 중 찬양대·특별행사·초청강의 영상을 각 게시판에 자동 등록 (이미 있으면 건너뜀) */
+/** 유튜브 채널 최신 영상 중 찬양대·찬양팀·특별행사·초청강의 영상을 각 게시판에 자동 등록 (이미 있으면 건너뜀) */
 export async function syncYoutube() {
   const db = getSupabaseAdmin();
   const added: string[] = [];
@@ -35,7 +35,8 @@ export async function syncYoutube() {
       title,
       content: `[영상] https://www.youtube.com/watch?v=${yt}`,
       image_url: `https://i.ytimg.com/vi/${yt}/hqdefault.jpg`,
-      author_name: cat === "찬양대" ? (title.match(/(\S+\s*찬양대)/)?.[1] ?? "찬양대") : "다산교회",
+      author_name:
+        cat === "찬양대" ? (title.match(/(\S+\s*찬양대)/)?.[1] ?? "찬양대") : cat === "찬양팀" ? `${praiseTeam(title)} 찬양팀` : "다산교회",
       created_at: `${date}T03:00:00+00:00`,
     });
     if (error) return { error: error.message, added };

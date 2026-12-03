@@ -211,6 +211,7 @@ export const SECTIONS: Section[] = [
       { slug: "lecture", title: "초청강의", kind: "board" },
       { slug: "column", title: "다산칼럼", kind: "board" },
       { slug: "choir", title: "찬양대", kind: "board" },
+      { slug: "praise", title: "찬양팀", kind: "board" },
       { slug: "event", title: "특별행사", kind: "board" },
     ],
   },
