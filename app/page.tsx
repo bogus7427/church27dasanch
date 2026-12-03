@@ -330,8 +330,8 @@ export default async function Home() {
           {news.length === 0 && <Empty text="등록된 소식이 없습니다." />}
           <ul className="space-y-3">
             {news.map((n) => (
-              <li key={n.id}>
-                <a href={`/news/${n.id}`} className="flex items-center gap-5 rounded-2xl bg-white px-6 py-5 transition hover:shadow-md">
+              <li key={n.href ?? n.id}>
+                <a href={n.href ?? `/news/${n.id}`} className="flex items-center gap-5 rounded-2xl bg-white px-6 py-5 transition hover:shadow-md">
                   <span className="rounded-full bg-cream px-3 py-1 text-xs font-semibold text-gold">{n.tag}</span>
                   <span className="flex-1 font-semibold text-navy">{n.title}</span>
                   <span className="text-sm text-navy/40">{fmt(n.created_at, false)}</span>
@@ -339,6 +339,13 @@ export default async function Home() {
               </li>
             ))}
           </ul>
+          {news.length > 0 && (
+            <div className="mt-8 text-center">
+              <Pill href="/board" dark>
+                소식 전체 보기
+              </Pill>
+            </div>
+          )}
         </div>
       </section>
 

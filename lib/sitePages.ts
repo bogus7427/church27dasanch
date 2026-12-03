@@ -54,7 +54,7 @@ export const SECTIONS: Section[] = [
         title: "교회로고",
         kind: "page",
         lead: "다산교회의 핵심 비전",
-        images: ["/info/logo.png"],
+        images: ["/info/logo-clear.png"], // 흰 배경 뺀 투명 로고
         info: [
           ["십자가 모양", "1. 복음 중심의 예배공동체"],
           ["성경책 펼친 모양", "2. 말씀 중심의 훈련공동체"],
