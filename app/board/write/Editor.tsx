@@ -12,11 +12,16 @@ export const NEWS_CATEGORIES = ["공지", "행사", "교육", "새가족", "나�
 const input = "w-full rounded-xl border border-navy/15 bg-white px-4 py-3.5 text-navy outline-none transition placeholder:text-navy/30 focus:border-navy";
 
 /** 교회소식 글쓰기·수정 (관리자). 사진은 줄여서 photos 저장소에 올리고 본문에 "[이미지] 주소" 줄로 저장 */
+export const COLUMN = "다산칼럼";
+
 export default function Editor() {
   const router = useRouter();
-  const editId = Number(useSearchParams().get("id")) || null;
-  const { isAdmin, loading, profile } = useProfile();
-  const [category, setCategory] = useState(NEWS_CATEGORIES[0]);
+  const params = useSearchParams();
+  const editId = Number(params.get("id")) || null;
+  const { isAdmin, canComment, loading, profile, user } = useProfile();
+  const [category, setCategory] = useState(params.get("cat") === COLUMN ? COLUMN : NEWS_CATEGORIES[0]);
+  const isColumn = category === COLUMN; // 다산칼럼은 회원 누구나 (본인 글만 수정)
+  const back = isColumn ? { href: "/info/column", label: "다산칼럼" } : { href: "/board", label: "교회소식" };
   const [title, setTitle] = useState("");
   const [text, setText] = useState("");
   const [imgs, setImgs] = useState<string[]>([]);
@@ -45,7 +50,7 @@ export default function Editor() {
     for (const [i, original] of [...files].entries()) {
       setBusy(`사진 올리는 중… (${i + 1}/${files.length})`);
       const file = await shrinkImage(original);
-      const path = `news/${new Date().toISOString().slice(0, 10)}/${crypto.randomUUID()}.${file.name.split(".").pop() || "jpg"}`;
+      const path = `${isColumn ? "column" : "news"}/${new Date().toISOString().slice(0, 10)}/${crypto.randomUUID()}.${file.name.split(".").pop() || "jpg"}`;
       const { error } = await supabase.storage.from("photos").upload(path, file, { contentType: file.type });
       if (error) {
         setErr(`사진 업로드 실패: ${error.message}`);
@@ -66,30 +71,33 @@ export default function Editor() {
     const row = { category, title: title.trim(), content, image_url: imgs[0] ?? null };
     const res = editId
       ? await supabase.from("posts").update(row).eq("id", editId).select("id").single()
-      : await supabase.from("posts").insert({ ...row, author_name: profile?.full_name || "관리자" }).select("id").single();
+      : await supabase
+          .from("posts")
+          .insert({ ...row, author_id: user?.id, author_name: profile?.full_name || (isAdmin ? "관리자" : "회원") }).select("id").single();
     setBusy("");
     if (res.error) return setErr(`저장하지 못했습니다: ${res.error.message}`);
     router.push(`/board/${res.data.id}`);
   }
 
   if (loading) return <p className="py-40 text-center text-navy/40">불러오는 중…</p>;
-  if (!isAdmin)
+  if (!(isAdmin || (isColumn && canComment)))
     return (
       <p className="py-40 text-center text-navy/60">
-        관리자만 글을 쓸 수 있습니다.{" "}
-        <Link href="/board" className="underline">
-          교회소식으로
+        {isColumn ? (user ? "회원 승인 후 글을 쓸 수 있습니다." : "회원만 글을 쓸 수 있습니다. 로그인해 주세요.") : "관리자만 글을 쓸 수 있습니다."}{" "}
+        <Link href={user ? back.href : "/login"} className="underline">
+          {user ? `${back.label}으로` : "로그인"}
         </Link>
       </p>
     );
 
   return (
     <form onSubmit={save} className="mx-auto max-w-3xl space-y-6 px-5 py-20">
-      <Link href="/board" className="text-sm text-navy/50 hover:text-navy">
-        ← 교회소식
+      <Link href={back.href} className="text-sm text-navy/50 hover:text-navy">
+        ← {back.label}
       </Link>
-      <h1 className="text-4xl text-navy">{editId ? "소식 수정" : "소식 올리기"}</h1>
+      <h1 className="text-4xl text-navy">{isColumn ? (editId ? "칼럼 수정" : "칼럼 쓰기") : editId ? "소식 수정" : "소식 올리기"}</h1>
 
+      {!isColumn && (
       <div>
         <span className="mb-2 block text-sm text-navy/60">분류</span>
         <div className="flex flex-wrap gap-2">
@@ -105,6 +113,7 @@ export default function Editor() {
           ))}
         </div>
       </div>
+      )}
 
       <label className="block">
         <span className="mb-2 block text-sm text-navy/60">제목</span>

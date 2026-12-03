@@ -2,11 +2,13 @@
 
 /* eslint-disable @next/next/no-img-element */
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { supabase } from "@/lib/supabase";
+import { useProfile } from "@/lib/useProfile";
 const YOUTUBE_CHANNEL_URL = "https://www.youtube.com/channel/UCkod_nlZU68XS0ZSjyzvsog";
 
 /** 주보·다산칼럼: posts 표의 해당 분류 글. content = 본문 + 이미지 줄 (주보는 주소만, 칼럼은 "[이미지] 주소") */
-type Row = { id: number; title: string; content: string | null; created_at: string };
+type Row = { id: number; title: string; content: string | null; created_at: string; author_name: string | null; author_id: string | null };
 const PAGE = 20;
 const VIDEO_MAX = 20;
 const VIDEO_BOARDS = ["찬양대", "찬양팀", "특별행사", "초청강의"]; // 유튜브 영상 게시판 → 아래 채널 안내
@@ -17,11 +19,13 @@ export default function Bulletin({ category = "주보" }: { category?: string })
   const [rows, setRows] = useState<Row[] | null>(null);
   const [open, setOpen] = useState<number | null>(null);
   const [shown, setShown] = useState(PAGE);
+  const { user, isAdmin, canComment } = useProfile();
+  const isColumn = category === "다산칼럼"; // 회원 누구나 글쓰기
 
   useEffect(() => {
     supabase
       .from("posts")
-      .select("id,title,content,created_at")
+      .select("id,title,content,created_at,author_name,author_id")
       .eq("category", category)
       .order("created_at", { ascending: false })
       .range(0, 999)
@@ -34,10 +38,28 @@ export default function Bulletin({ category = "주보" }: { category?: string })
   }, [category]);
 
   if (rows === null) return <p className="py-16 text-center text-navy/40">불러오는 중…</p>;
-  if (rows.length === 0) return <p className="py-16 text-center text-navy/40">등록된 글이 없습니다.</p>;
+  const writeBtn = isColumn && (
+    <div className="mb-4 flex items-center justify-end gap-3">
+      {!canComment && <span className="text-sm text-navy/40">회원이면 누구나 칼럼을 쓸 수 있습니다.</span>}
+      <Link
+        href={canComment ? `/board/write?cat=${encodeURIComponent(category)}` : "/login"}
+        className="btn rounded-full bg-navy px-6 py-2.5 text-white hover:bg-gold"
+      >
+        {canComment ? "칼럼 쓰기" : "로그인"}
+      </Link>
+    </div>
+  );
+  if (rows.length === 0)
+    return (
+      <div>
+        {writeBtn}
+        <p className="py-16 text-center text-navy/40">등록된 글이 없습니다.</p>
+      </div>
+    );
 
   return (
     <div>
+      {writeBtn}
       <div className="grid grid-cols-[60px_1fr_110px] border-y-2 border-navy py-3 text-center text-sm font-bold text-navy">
         <span>번호</span>
         <span>제목</span>
@@ -64,6 +86,16 @@ export default function Bulletin({ category = "주보" }: { category?: string })
               </button>
               {isOpen && (
                 <div className="space-y-4 bg-cream/50 p-4 md:p-6">
+                  {isColumn && (
+                    <div className="flex items-center justify-between text-sm text-navy/50">
+                      <span>{r.author_name ?? "다산교회"}</span>
+                      {(isAdmin || (!!user && r.author_id === user.id)) && (
+                        <Link href={`/board/${r.id}`} className="rounded-full border border-navy/20 px-4 py-1 text-navy hover:bg-white">
+                          수정 · 삭제
+                        </Link>
+                      )}
+                    </div>
+                  )}
                   {vids.map((id) => (
                     <div key={id} className="mx-auto aspect-video w-full max-w-3xl overflow-hidden rounded-xl shadow">
                       <iframe

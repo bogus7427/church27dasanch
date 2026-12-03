@@ -15,26 +15,27 @@ type Post = {
   content: string | null;
   image_url: string | null;
   author_name: string | null;
+  author_id: string | null;
   created_at: string;
 };
 
 export default function Detail() {
   const { id } = useParams<{ id: string }>();
   const [post, setPost] = useState<Post | null | undefined>(undefined);
-  const { isAdmin } = useProfile();
+  const { isAdmin, user } = useProfile();
   const router = useRouter();
 
   async function remove() {
     if (!confirm("이 글을 삭제할까요?")) return;
     const { error } = await supabase.from("posts").delete().eq("id", Number(id));
     if (error) return alert(`삭제하지 못했습니다: ${error.message}`);
-    router.push("/board");
+    router.push(post?.category === "다산칼럼" ? "/info/column" : "/board");
   }
 
   useEffect(() => {
     supabase
       .from("posts")
-      .select("id,category,title,content,image_url,author_name,created_at")
+      .select("id,category,title,content,image_url,author_name,author_id,created_at")
       .eq("id", Number(id))
       .maybeSingle()
       .then(({ data }) => setPost((data as Post) ?? null));
@@ -54,10 +55,10 @@ export default function Detail() {
   return (
     <article className="mx-auto max-w-3xl px-5 py-20">
       <div className="flex items-center justify-between">
-        <Link href="/board" className="text-sm text-navy/50 hover:text-navy">
-          ← 교회소식
+        <Link href={post.category === "다산칼럼" ? "/info/column" : "/board"} className="text-sm text-navy/50 hover:text-navy">
+          ← {post.category === "다산칼럼" ? "다산칼럼" : "교회소식"}
         </Link>
-        {isAdmin && (
+        {(isAdmin || (post.category === "다산칼럼" && !!user && post.author_id === user.id)) && (
           <span className="flex gap-2 text-sm">
             <Link href={`/board/write?id=${post.id}`} className="rounded-full border border-navy/20 px-4 py-1.5 text-navy hover:bg-cream">
               수정
