@@ -70,8 +70,8 @@ export const SECTIONS: Section[] = [
         people: [
           { role: "담임목사", name: "김준영 목사", img: "/info/people-1.jpg" },
           { role: "부목사", name: "박충진 목사", img: "/info/people-2.jpg" },
-          { role: "부목사", name: "이강식 목사", img: "/info/people-3.png" },
-          { role: "교육전도사", name: "김미승 전도사", img: "/info/people-4.jpg" },
+          { role: "부목사", name: "이경식 목사", img: "/info/people-3.png" },
+          { role: "교육전도사", name: "김미숙 전도사", img: "/info/people-4.jpg" },
           { role: "당회원", name: "윤보수 시무장로", img: "/info/people-5.jpg" },
           { role: "당회원", name: "임성원 시무장로", img: "/info/people-6.jpg" },
           { role: "당회원", name: "최명진 시무장로", img: "/info/people-7.jpg" },
@@ -244,7 +244,7 @@ export const SECTIONS: Section[] = [
         body: ["“그러므로 어리석은 자가 되지 말고 오직 주의 뜻이 무엇인가 이해하라” (에베소서 5장 17절)"],
         info: [
           ["예배", `${sunday9} · 유초등부실`],
-          ["지도", "김미승 전도사"],
+          ["지도", "김미숙 전도사"],
           ["부장", "이영희 집사"],
           ["총무·회계", "김명숙 집사"],
           ["서기", "강정은 교사, 김영희B 집사"],
