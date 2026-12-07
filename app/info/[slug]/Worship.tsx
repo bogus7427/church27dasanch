@@ -56,14 +56,14 @@ export default async function Worship() {
             {g.rows.map(([name, day, time, place]) => (
               <li
                 key={name}
-                className={`grid grid-cols-[1fr_auto] items-center gap-4 px-6 py-5 transition sm:grid-cols-[160px_1fr_auto] sm:px-8 ${
+                className={`grid grid-cols-[1fr_auto] items-center gap-4 px-6 py-5 transition sm:grid-cols-[1fr_200px_auto] sm:px-8 ${
                   gi === 0 ? "border-t border-white/10 first:border-0 hover:bg-white/5" : "border-t border-navy/5 first:border-0 hover:bg-cream/60"
                 }`}
               >
-                <p className={`order-2 text-right text-2xl font-extrabold tracking-tight sm:order-none sm:text-left sm:text-3xl ${gi === 0 ? "text-[#9fe0f2]" : "text-gold"}`}>
+                <p className={`order-2 text-right text-2xl font-extrabold tracking-tight sm:text-3xl ${gi === 0 ? "text-[#9fe0f2]" : "text-gold"}`}>
                   {time}
                 </p>
-                <div className="order-1 sm:order-none">
+                <div className="order-1">
                   <p className={`text-lg font-bold ${gi === 0 ? "text-white" : "text-navy"}`}>{name}</p>
                   <p className={`text-sm ${gi === 0 ? "text-white/50" : "text-navy/45"}`}>{day}</p>
                 </div>
