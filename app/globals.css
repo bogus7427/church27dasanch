@@ -60,11 +60,12 @@ body::after {
   z-index: -1;
   pointer-events: none;
 }
-/* 십자가를 쥔 손 사진(어두운 사진)을 옅게 깔아 잔잔하게 */
+/* 다산교회 본당 사진을 옅게 깔아 잔잔하게 (작은 사진이라 살짝 흐리게) */
 body::after {
-  background: url("/bg-cross.jpg") 15% center / cover no-repeat;
-  opacity: 0.4;
-  filter: grayscale(20%);
+  background: url("/info/facility-12.jpg") center / cover no-repeat;
+  opacity: 0.35;
+  filter: blur(3px) grayscale(15%);
+  transform: scale(1.03);
 }
 body::before {
   background:
