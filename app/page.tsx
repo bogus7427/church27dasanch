@@ -108,7 +108,7 @@ export default async function Home() {
         {/* 히어로 아래 큰 비주얼 카드 */}
         <div className="relative mx-auto mt-20 grid max-w-6xl gap-4">
           <div className="hero-card group relative aspect-[4/3] overflow-hidden rounded-[2rem] md:aspect-[21/9]" style={{ animationDelay: "0.1s" }}>
-            <div className="hero-zoom absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url(${IMG.sanctuary})` }} />
+            <div className="hero-zoomin absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url(${IMG.sanctuary})` }} />
             <div className="absolute inset-0 bg-[#0a1e2d]/35" />
             <p className="hero-text absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 whitespace-pre text-center text-4xl font-extrabold leading-tight text-white [text-shadow:0_4px_24px_rgba(0,0,0,.55)] sm:text-5xl md:text-6xl lg:text-7xl">
               {/* 자리 고정용(보이지 않음) + 그 위에 타자 치듯 한 글자씩 */}

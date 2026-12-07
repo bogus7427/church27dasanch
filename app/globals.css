@@ -122,5 +122,8 @@ body::before {
 .hero-card:hover .hero-zoom { filter: brightness(1.1) saturate(1.1); }
 .hero-text { transition: transform .5s cubic-bezier(.2,.8,.2,1); }
 .hero-card:hover .hero-text { transform: translateX(8px); }
-@media (prefers-reduced-motion: reduce) { .hero-card, .hero-zoom { animation: none; } }
+/* 메인 큰 사진(교회 항공사진): 멀리서 교회 쪽으로 천천히 다가감 (줌 아웃 → 줌 인) */
+@keyframes hero-zoomin { 0% { transform: scale(1); } 85%, 100% { transform: scale(1.45); } }
+.hero-zoomin { transform-origin: 50% 66%; animation: hero-zoomin 16s cubic-bezier(.25,.1,.25,1) infinite alternate; }
+@media (prefers-reduced-motion: reduce) { .hero-card, .hero-zoom, .hero-zoomin { animation: none; } }
 
