@@ -1,4 +1,7 @@
 /** 예배안내: 구분별로 묶고 시간을 크게 보여줌 (기존 홈페이지 예배시간 안내) */
+import { getSiteTexts } from "@/lib/queries";
+import { pickRows } from "@/lib/siteTexts";
+
 type Row = [name: string, day: string, time: string, place: string];
 
 const GROUPS: { h: string; en: string; rows: Row[] }[] = [
@@ -31,24 +34,15 @@ const GROUPS: { h: string; en: string; rows: Row[] }[] = [
       ["청년부", "주일", "오후 1:40", "교육관 1층"],
     ],
   },
-  {
-    h: "주중 모임",
-    en: "Ministry",
-    rows: [
-      ["화요중보기도", "주중", "문의", "교회"],
-      ["만나봉사단", "주중", "문의", "교회"],
-      ["수요전도단", "주중", "문의", "교회"],
-      ["복음맛집", "주중", "문의", "교회"],
-      ["방과후학습실", "주중", "문의", "교회"],
-      ["지역문화사랑방", "주중", "문의", "교회"],
-    ],
-  },
 ];
 
-export default function Worship() {
+export default async function Worship() {
+  const saved = await getSiteTexts();
+  const meetings = pickRows(saved, "home_meetings").map(([n, d = "", t = "", p = ""]) => [n, d, t, p] as Row);
+  const groups = meetings.length ? [...GROUPS, { h: "주중 모임", en: "Ministry", rows: meetings }] : GROUPS; // 관리자 > 메인 문구 에서 수정
   return (
     <div className="space-y-16">
-      {GROUPS.map((g, gi) => (
+      {groups.map((g, gi) => (
         <section key={g.h} className="grid gap-6 md:grid-cols-[200px_1fr] md:gap-10">
           {/* 왼쪽: 구분 */}
           <div className="md:pt-2">

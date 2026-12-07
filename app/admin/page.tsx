@@ -140,7 +140,7 @@ export default function AdminPage() {
         {tab === "bulletin" ? (
           <BulletinUpload />
         ) : tab === "texts" ? (
-          <HomeTexts key="home" items={HOME_TEXTS} prefix="home_" note="메인 화면 성경 사진 옆에 나오는 글입니다." />
+          <HomeTexts key="home" items={HOME_TEXTS} prefix="home_" note="메인 화면의 인사 글·올해 표어·실천사항·주요 행사, 예배안내의 주중 모임입니다. 여러 칸은 | 로 나눕니다." />
         ) : tab === "greet" ? (
           <HomeTexts key="greet" items={GREET_TEXTS} prefix="greet_" note="교회소개 > 인사말 페이지의 글입니다." />
         ) : tab === "settings" ? (

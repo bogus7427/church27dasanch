@@ -3,7 +3,7 @@ import { type CoverVideo } from "./components/VideoCoverflow";
 import VideoTabs from "./components/VideoTabs";
 import { IMG } from "@/lib/images";
 import { WEEKLY } from "@/lib/weekly";
-import { pickText, type TextKey } from "@/lib/siteTexts";
+import { pickRows, pickText, type TextKey } from "@/lib/siteTexts";
 import Image from "next/image";
 import TypingText from "./components/TypingText";
 
@@ -94,9 +94,9 @@ export default async function Home() {
             <span className="text-gold">행복한 다산교회</span>
           </h1>
           <p className="mx-auto mt-8 max-w-2xl text-xl text-navy/60 md:text-2xl">
-            <span className="mb-3 block font-bold text-navy">2027 표어 · 부흥케 하옵소서! (교회 설립 120주년)</span>
-            “이와 같이 주의 말씀이 힘이 있어 흥왕하여 세력을 얻으니라”
-            <span className="mt-2 block text-lg">사도행전 19:20</span>
+            <span className="mb-3 block font-bold text-navy">{pickText(saved, "home_motto")}</span>
+            <span className="whitespace-pre-line">{pickText(saved, "home_verse")}</span>
+            <span className="mt-2 block text-lg">{pickText(saved, "home_verse_ref")}</span>
           </p>
           <div className="mt-10 flex flex-wrap justify-center gap-3">
             <Pill href="#worship" dark>
@@ -152,13 +152,9 @@ export default async function Home() {
 
       {/* About */}
       <section id="about" className="scroll-mt-20 px-5 py-28">
-        <Heading title="부흥케 하옵소서!" desc="2027년 표어 · 사도행전 19:20 · 세 가지 실천사항" />
+        <Heading title={pickText(saved, "home_practice_title")} desc={pickText(saved, "home_practice_desc")} />
         <div className="mx-auto grid max-w-6xl gap-5 md:grid-cols-3">
-          {[
-            ["01", "말씀으로 부흥", "매일 말씀을 읽고 암송하며 주의 말씀이 힘 있게 흥왕하는 교회가 됩니다."],
-            ["02", "기도로 부흥", "새벽과 중보의 자리를 지키며 성령의 능력을 구하는 교회가 됩니다."],
-            ["03", "전도로 부흥", "가까운 이웃부터 복음을 전하고 섬기며 120년의 사명을 이어갑니다."],
-          ].map(([n, t, d]) => (
+          {pickRows(saved, "home_practice").map(([t, d = ""], i) => [String(i + 1).padStart(2, "0"), t, d]).map(([n, t, d]) => (
             <div key={t} className="rounded-[2rem] bg-white p-10 transition hover:-translate-y-1 hover:shadow-xl">
               <p className="text-sm font-bold text-gold">{n}</p>
               <h3 className="mt-6 text-2xl font-bold text-navy">{t}</h3>
@@ -319,15 +315,13 @@ export default async function Home() {
       </section>
 
       {/* News */}
+      {pickRows(saved, "home_events").length > 0 && (
       <section id="events" className="scroll-mt-20 px-5 pt-28">
         <div className="mx-auto max-w-6xl">
           <p className="text-center text-sm font-bold uppercase tracking-[0.3em] text-gold">2027 Events</p>
-          <h2 className="mt-3 text-center text-4xl font-extrabold tracking-tight text-navy md:text-5xl">교회 설립 120주년 주요 행사</h2>
+          <h2 className="mt-3 text-center text-4xl font-extrabold tracking-tight text-navy md:text-5xl">{pickText(saved, "home_events_title")}</h2>
           <div className="mt-12 grid gap-6 md:grid-cols-2">
-            {[
-              ["4월 10일", "120주년 임직식", "교회 설립 120주년을 기념하는 임직 감사예배"],
-              ["2027년", "부흥회", "강사 유재명 목사"],
-            ].map(([d, t, s]) => (
+            {pickRows(saved, "home_events").map(([d, t, s = ""]) => (
               <div key={t} className="rounded-3xl border border-navy/10 bg-white p-8 shadow-sm">
                 <p className="font-bold text-gold">{d}</p>
                 <p className="mt-2 text-2xl font-extrabold text-navy">{t}</p>
@@ -337,6 +331,7 @@ export default async function Home() {
           </div>
         </div>
       </section>
+      )}
 
       <section id="news" className="scroll-mt-20 px-5 py-28">
         <Heading title="교회 소식" desc="다산교회의 새로운 이야기" />
