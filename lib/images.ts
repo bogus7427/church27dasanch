@@ -3,7 +3,7 @@ const u = (id: string, w = 1600) => `https://images.unsplash.com/photo-${id}?w=$
 
 /** /hq = 고화질 사진방 (원본에서 골라 저장한 사진) */
 export const IMG = {
-  sanctuary: "/info/facility-12.jpg", // 예배당 내부
+  sanctuary: "/hq/church-aerial.jpg", // 예배당 내부
   chapel: u("1548625149-fc4a29cf7092"), // 언덕 위 교회
   cross: u("1515162305285-0293e4767cc2"), // 하늘과 십자가 지붕
   bible: u("1445445290350-18a3b86e0b5a"), // 펼친 성경과 커피
