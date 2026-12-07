@@ -1,4 +1,4 @@
-import { getBoardVideos, getChannelVideos, getDeptPhotos, getHomeData, getSiteTexts, getVideos, getWeeklyMemory, youtubeId, YOUTUBE_CHANNEL_URL } from "@/lib/queries";
+import { getBoardVideos, getChannelVideos, getHomeData, getSiteTexts, getVideos, getWeeklyMemory, youtubeId, YOUTUBE_CHANNEL_URL } from "@/lib/queries";
 import { type CoverVideo } from "./components/VideoCoverflow";
 import VideoTabs from "./components/VideoTabs";
 import { IMG } from "@/lib/images";
@@ -55,7 +55,6 @@ export default async function Home() {
     getBoardVideos(),
   ]);
   const saved = await getSiteTexts();
-  const deptPhotos = await getDeptPhotos(); // 다산앨범 최신 부서 사진 (3개월마다 갱신)
   const text = (k: TextKey) => pickText(saved, k);
   // 주보에서 자동으로 읽은 암송말씀이 더 최신이면 그것, 아니면 lib/weekly.ts
   const memory = autoMemory && autoMemory.date.slice(0, 10) >= WEEKLY.date ? autoMemory : WEEKLY;
@@ -297,7 +296,7 @@ export default async function Home() {
               <div className="relative aspect-[4/3] overflow-hidden">
                 <div
                   className="absolute inset-0 bg-cover bg-center saturate-[.9] transition duration-700 group-hover:scale-105"
-                  style={{ backgroundImage: `url(${deptPhotos[t] ?? img})` }}
+                  style={{ backgroundImage: `url(${img})` }}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[rgba(10,30,45,.75)] via-[rgba(10,30,45,.1)] to-transparent" />
                 <p className="absolute inset-x-4 bottom-3 min-h-[2.5rem] text-sm font-semibold leading-5 text-white drop-shadow">
