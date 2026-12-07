@@ -158,7 +158,7 @@ export default function Bulletin({ category = "주보" }: { category?: string })
         <p className="mt-10 rounded-2xl bg-cream px-6 py-5 text-center text-navy/70">
           이곳에는 최신 영상을 최대 {VIDEO_MAX}개까지만 자동으로 올립니다.
           <br />
-          옛날 영상은{" "}
+          이전 영상은{" "}
           <a href={YOUTUBE_CHANNEL_URL} target="_blank" rel="noreferrer" className="font-bold text-navy underline">
             다산교회 유튜브 채널
           </a>

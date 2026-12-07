@@ -16,7 +16,7 @@ export default async function VideoPage() {
     .map((v) => ({ yt: youtubeId(v.video_url) ?? "", title: v.title, date: v.preached_at, verse: v.verse }))
     .filter((v) => v.yt && !seen.has(v.yt) && !!seen.add(v.yt))
     .sort((a, b) => b.date.localeCompare(a.date))
-    .slice(0, 20) // 최신 20개만 (옛날 영상은 유튜브 채널)
+    .slice(0, 20) // 최신 20개만 (이전 영상은 유튜브 채널)
     .map((v) => ({ ...v, date: fmt(v.date) }));
 
   return (
@@ -32,7 +32,7 @@ export default async function VideoPage() {
       <p className="mx-auto mb-20 max-w-3xl rounded-2xl bg-[#f1f7f8] px-6 py-5 text-center font-light text-[#16384f]/70">
         이곳에는 최신 영상을 최대 20개까지만 자동으로 올립니다.
         <br />
-        옛날 영상은{" "}
+        이전 영상은{" "}
         <a href={YOUTUBE_CHANNEL_URL} target="_blank" rel="noreferrer" className="font-bold text-[#16384f] underline">
           다산교회 유튜브 채널
         </a>
