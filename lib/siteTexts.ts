@@ -34,8 +34,7 @@ export const HOME_TEXTS = [
     key: "home_meetings",
     label: "예배안내 > 주중 모임 (한 줄에 하나: 이름 | 요일 | 시간 | 장소)",
     multiline: true,
-    default: `화요중보기도 | 화요일 | 저녁 8:00 | 본당
-만나봉사단 | 주중 | 문의 | 교회
+    default: `만나봉사단 | 주중 | 문의 | 교회
 수요전도단 | 수요일 | 문의 | 교회
 복음맛집 | 주중 | 문의 | 교회
 방과후학습실 | 주중 | 문의 | 교회
