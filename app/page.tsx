@@ -107,8 +107,8 @@ export default async function Home() {
         </div>
 
         {/* 히어로 아래 큰 비주얼 카드 */}
-        <div className="relative mx-auto mt-20 grid max-w-6xl gap-4 md:grid-cols-3">
-          <div className="hero-card group relative aspect-[4/3] overflow-hidden rounded-[2rem] md:col-span-2 md:aspect-auto" style={{ animationDelay: "0.1s" }}>
+        <div className="relative mx-auto mt-20 grid max-w-6xl gap-4">
+          <div className="hero-card group relative aspect-[4/3] overflow-hidden rounded-[2rem] md:aspect-[21/9]" style={{ animationDelay: "0.1s" }}>
             <div className="hero-zoom absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url(${IMG.sanctuary})` }} />
             <div className="absolute inset-0 bg-[#0a1e2d]/35" />
             <p className="hero-text absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 whitespace-pre text-center text-4xl font-extrabold leading-tight text-white [text-shadow:0_4px_24px_rgba(0,0,0,.55)] sm:text-5xl md:text-6xl lg:text-7xl">
@@ -117,8 +117,8 @@ export default async function Home() {
               <TypingText text={"주님의 전에서\n함께 예배해요"} speed={140} delay={900} hold={3500} className="absolute inset-0" />
             </p>
           </div>
-          <div className="grid gap-4">
-            <a href="/video" className="hero-card group relative flex aspect-[4/3] flex-col justify-end overflow-hidden rounded-[2rem] bg-navy p-7 text-left text-white" style={{ animationDelay: "0.25s" }}>
+          <div className="grid gap-4 md:grid-cols-2">
+            <a href="/video" className="hero-card group relative flex aspect-[4/3] flex-col md:aspect-[16/9] justify-end overflow-hidden rounded-[2rem] bg-navy p-7 text-left text-white" style={{ animationDelay: "0.25s" }}>
               <div className="hero-zoom absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url(${IMG.bibleRead})`, animationDelay: "-6s" }} />
               <div className="absolute inset-0 bg-gradient-to-t from-[rgba(22,56,79,.95)] to-[rgba(22,56,79,.25)]" />
               <div className="hero-text relative">
@@ -130,7 +130,7 @@ export default async function Home() {
               </div>
               <span className="absolute right-6 top-6 grid h-10 w-10 place-items-center rounded-full bg-white/15 text-lg backdrop-blur transition duration-500 group-hover:rotate-[-45deg] group-hover:bg-white group-hover:text-navy">→</span>
             </a>
-            <a href="#worship" className="hero-card group relative flex aspect-[4/3] flex-col justify-end overflow-hidden rounded-[2rem] bg-olive p-7 text-left text-white" style={{ animationDelay: "0.4s" }}>
+            <a href="#worship" className="hero-card group relative flex aspect-[4/3] flex-col md:aspect-[16/9] justify-end overflow-hidden rounded-[2rem] bg-olive p-7 text-left text-white" style={{ animationDelay: "0.4s" }}>
               <div className="hero-zoom absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url(${IMG.cross})`, animationDelay: "-12s" }} />
               <div className="absolute inset-0 bg-gradient-to-t from-[rgba(63,165,138,.95)] to-[rgba(63,165,138,.3)]" />
               <div className="hero-text relative">
