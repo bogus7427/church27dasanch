@@ -58,7 +58,7 @@ export default function VideoBoard({ videos, channelUrl }: { videos: BoardVideo[
               rel="noreferrer"
               className="btn bg-[#16384f] px-7 py-3 text-white transition hover:bg-[#3fa58a]"
             >
-              WATCH ON YOUTUBE
+              유튜브에서 보기
             </a>
             <a
               href={`${channelUrl}?sub_confirmation=1`}
@@ -66,7 +66,7 @@ export default function VideoBoard({ videos, channelUrl }: { videos: BoardVideo[
               rel="noreferrer"
               className="btn bg-[#b6e2f2] px-7 py-3 text-[#16384f] transition hover:bg-[#0b8fc0] hover:text-white"
             >
-              SUBSCRIBE
+              구독하기
             </a>
           </div>
         </div>

@@ -53,7 +53,7 @@ export default async function VideoPage() {
           rel="noreferrer"
           className="btn mt-10 inline-block bg-[#16384f] px-9 py-4 text-white transition hover:bg-[#0b8fc0]"
         >
-          BECOME A SUBSCRIBER
+          유튜브 채널 구독하기
         </a>
       </section>
     </div>
