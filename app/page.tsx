@@ -325,6 +325,25 @@ export default async function Home() {
       </section>
 
       {/* News */}
+      <section id="events" className="scroll-mt-20 px-5 pt-28">
+        <div className="mx-auto max-w-6xl">
+          <p className="text-center text-sm font-bold uppercase tracking-[0.3em] text-gold">2027 Events</p>
+          <h2 className="mt-3 text-center text-4xl font-extrabold tracking-tight text-navy md:text-5xl">교회 설립 120주년 주요 행사</h2>
+          <div className="mt-12 grid gap-6 md:grid-cols-2">
+            {[
+              ["4월 10일", "120주년 임직식", "교회 설립 120주년을 기념하는 임직 감사예배"],
+              ["2027년", "부흥회", "강사 유재명 목사"],
+            ].map(([d, t, s]) => (
+              <div key={t} className="rounded-3xl border border-navy/10 bg-white p-8 shadow-sm">
+                <p className="font-bold text-gold">{d}</p>
+                <p className="mt-2 text-2xl font-extrabold text-navy">{t}</p>
+                <p className="mt-2 text-navy/60">{s}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       <section id="news" className="scroll-mt-20 px-5 py-28">
         <Heading title="교회 소식" desc="다산교회의 새로운 이야기" />
         <div className="mx-auto max-w-4xl">

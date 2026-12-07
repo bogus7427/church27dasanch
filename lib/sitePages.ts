@@ -276,12 +276,18 @@ export const SECTIONS: Section[] = [
     ],
   },
   {
+    label: "다산앨범",
+    en: "Album",
+    pages: [
+      { slug: "album", title: "다산앨범", kind: "board", href: "/album" },
+    ],
+  },
+  {
     label: "교제.소식",
     en: "Fellowship",
     pages: [
       { slug: "bulletin", title: "주보", kind: "board" },
-      { slug: "news", title: "교회소식", kind: "board", href: "/board" },
-      { slug: "album", title: "다산앨범", kind: "board", href: "/album" },
+      { slug: "news", title: "교회소식", kind: "board", href: "/info/bulletin" },
       { slug: "prayer", title: "중보기도", kind: "board" },
     ],
   },
