@@ -41,9 +41,9 @@ function Pill({ href, children, dark }: { href: string; children: React.ReactNod
 // 기존 홈페이지(dasanch.kr) 교회학교 안내
 const nextGen = [
   { t: "유치부", time: "주일 오전 9:00 · 유치부실", motto: "예수님! 닮고 싶어요!", tone: "205,234,244", img: IMG.toddler },
-  { t: "유초등부", time: "주일 오전 9:00 · 유초등부실", motto: "주의 뜻이 이루어지도록 해요!!", tone: "190,228,214", img: IMG.children },
+  { t: "유초등부", time: "주일 오전 9:00 / 오후 1:30 · 유초등부실", motto: "주의 뜻이 이루어지도록 해요!!", tone: "190,228,214", img: IMG.children },
   { t: "중고등부", time: "주일 오전 9:00 · 교육관 1층", motto: "좋은 열매를 맺는 바른생활 루틴이!", tone: "216,236,186", img: IMG.teens },
-  { t: "청년부", time: "주일 오후 2:00", motto: "내가 여기 있나이다 나를 보내소서", tone: "176,214,132", img: IMG.youth },
+  { t: "청년부", time: "주일 오후 1:40", motto: "내가 여기 있나이다 나를 보내소서", tone: "176,214,132", img: IMG.youth },
 ];
 
 export default async function Home() {
@@ -151,12 +151,12 @@ export default async function Home() {
 
       {/* About */}
       <section id="about" className="scroll-mt-20 px-5 py-28">
-        <Heading title="어서 오세요" desc="우리는 오래전부터 당신이 오기만을 손꼽아 기다리고 있었습니다" />
+        <Heading title="부흥케 하옵소서!" desc="2027년 표어 · 사도행전 19:20 · 세 가지 실천사항" />
         <div className="mx-auto grid max-w-6xl gap-5 md:grid-cols-3">
           {[
-            ["01", "바른 교회", "하나님의 말씀에 근거한 바른 교회의 모습을 보이도록 개혁하고 변화하는 교회입니다."],
-            ["02", "빛을 발하는 교회", "예수님과 우리가 성령 안에 하나 되어 십자가의 능력으로 빛을 발하는 교회입니다."],
-            ["03", "선교하는 교회", "자립이 어려운 농어촌·개척교회와 군선교, 이웃을 섬기는 기관을 협력 지원합니다."],
+            ["01", "말씀으로 부흥", "매일 말씀을 읽고 암송하며 주의 말씀이 힘 있게 흥왕하는 교회가 됩니다."],
+            ["02", "기도로 부흥", "새벽과 중보의 자리를 지키며 성령의 능력을 구하는 교회가 됩니다."],
+            ["03", "전도로 부흥", "가까운 이웃부터 복음을 전하고 섬기며 120년의 사명을 이어갑니다."],
           ].map(([n, t, d]) => (
             <div key={t} className="rounded-[2rem] bg-white p-10 transition hover:-translate-y-1 hover:shadow-xl">
               <p className="text-sm font-bold text-gold">{n}</p>

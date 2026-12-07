@@ -2,7 +2,7 @@
 const u = (id: string, w = 1600) => `https://images.unsplash.com/photo-${id}?w=${w}&q=75&auto=format&fit=crop`;
 
 export const IMG = {
-  sanctuary: u("1519491050282-cf00c82424b4"), // 예배당 내부
+  sanctuary: "/info/facility-12.jpg", // 예배당 내부
   chapel: u("1548625149-fc4a29cf7092"), // 언덕 위 교회
   cross: u("1515162305285-0293e4767cc2"), // 하늘과 십자가 지붕
   bible: u("1445445290350-18a3b86e0b5a"), // 펼친 성경과 커피
@@ -12,10 +12,10 @@ export const IMG = {
   jesus: u("1507692049790-de58290a4334"), // JESUS
   band: u("1544427920-c49ccfb85579"), // 찬양팀 무대
   congregation: u("1529070538774-1843cb3265df"), // 성경 든 성도들
-  kids: u("1542810634-71277d95dcbb"), // 아이들
+  kids: "/info/children-1.png", // 아이들
   bibleDark: u("1499652848871-1527a310b13a"), // 성경
-  toddler: u("1503454537195-1dcabb73ffb9", 900), // 유치부
-  children: u("1544776193-352d25ca82cd", 900), // 유초등부
-  teens: u("1529390079861-591de354faf5", 900), // 중고등부
-  youth: u("1511632765486-a01980e01a18", 900), // 청년부
+  toddler: "/info/kinder-1.jpg", // 유치부
+  children: "/info/children-2.png", // 유초등부
+  teens: "/info/teens-3.jpg", // 중고등부
+  youth: "/info/youth-1.jpg", // 청년부
 };
