@@ -41,11 +41,11 @@ export default async function VideoPage() {
 
       {/* 구독 CTA 블록 */}
       <section className="bg-[#dff2f9] px-5 py-24 text-center">
-        <p className="text-xs font-bold tracking-[0.3em] text-[#0b6f96]">STAY CONNECTED</p>
+        <p className="text-xs font-bold tracking-[0.3em] text-[#0b6f96]">다산교회 유튜브</p>
         <h2 className="mx-auto mt-4 max-w-2xl text-3xl font-light leading-snug tracking-tight md:text-5xl">
-          새 말씀이 올라오면
+          지난 설교와 모든 영상은
           <br />
-          가장 먼저 알려드릴게요
+          유튜브 채널에서 확인할 수 있어요
         </h2>
         <a
           href={`${YOUTUBE_CHANNEL_URL}?sub_confirmation=1`}
