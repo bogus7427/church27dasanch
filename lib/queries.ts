@@ -163,3 +163,28 @@ export async function getSiteTexts() {
   const { data } = await supabase.from("site_settings").select("key,value").or("key.like.home_%,key.like.greet_%");
   return Object.fromEntries((data ?? []).filter((r) => r.value).map((r) => [r.key as string, r.value as string]));
 }
+
+/** 다음세대 카드 사진: 다산앨범에서 부서 이름이 들어간 최신 사진. 3개월마다 다시 확인 */
+const DEPT_MATCH: Record<string, string[]> = {
+  유치부: ["%유치부%"],
+  유초등부: ["%유초등%", "%주일학교%"],
+  중고등부: ["%중고등%", "%중등부%"],
+  청년부: ["%청년%"],
+};
+export async function getDeptPhotos(): Promise<Record<string, string>> {
+  "use cache";
+  cacheLife({ stale: 60 * 60, revalidate: 60 * 60 * 24 * 90, expire: 60 * 60 * 24 * 120 });
+  const out: Record<string, string> = {};
+  await Promise.all(
+    Object.entries(DEPT_MATCH).map(async ([dept, pats]) => {
+      const { data } = await supabase
+        .from("photos")
+        .select("image_url")
+        .or(pats.map((p) => `title.ilike.${p}`).join(","))
+        .order("taken_at", { ascending: false })
+        .limit(1);
+      if (data?.[0]?.image_url) out[dept] = data[0].image_url;
+    }),
+  );
+  return out;
+}

@@ -1,4 +1,4 @@
-import { getBoardVideos, getChannelVideos, getHomeData, getSiteTexts, getVideos, getWeeklyMemory, youtubeId, YOUTUBE_CHANNEL_URL } from "@/lib/queries";
+import { getBoardVideos, getChannelVideos, getDeptPhotos, getHomeData, getSiteTexts, getVideos, getWeeklyMemory, youtubeId, YOUTUBE_CHANNEL_URL } from "@/lib/queries";
 import { type CoverVideo } from "./components/VideoCoverflow";
 import VideoTabs from "./components/VideoTabs";
 import { IMG } from "@/lib/images";
@@ -55,6 +55,7 @@ export default async function Home() {
     getBoardVideos(),
   ]);
   const saved = await getSiteTexts();
+  const deptPhotos = await getDeptPhotos(); // 다산앨범 최신 부서 사진 (3개월마다 갱신)
   const text = (k: TextKey) => pickText(saved, k);
   // 주보에서 자동으로 읽은 암송말씀이 더 최신이면 그것, 아니면 lib/weekly.ts
   const memory = autoMemory && autoMemory.date.slice(0, 10) >= WEEKLY.date ? autoMemory : WEEKLY;
@@ -295,33 +296,26 @@ export default async function Home() {
         />
         <div className="mx-auto grid max-w-6xl grid-cols-2 gap-4 md:grid-cols-4">
           {nextGen.map(({ t, time, motto, tone, img }, i) => (
-            <div
-              key={t}
-              className="group relative flex aspect-[3/4] flex-col justify-between overflow-hidden rounded-[1.5rem] p-6 transition hover:-translate-y-1"
-              style={{ background: `rgb(${tone})` }}
-            >
-              {/* 사진 + 위쪽은 어둡게(표어), 아래쪽은 카드 색으로(부서명) */}
-              <div
-                className="absolute inset-0 bg-cover bg-center transition duration-700 group-hover:scale-105"
-                style={{ backgroundImage: `url(${img})` }}
-              />
-              <div
-                className="absolute inset-0"
-                style={{
-                  background: `linear-gradient(to bottom, rgba(10,30,45,.6) 0%, rgba(10,30,45,0) 38%, rgba(${tone},0) 52%, rgba(${tone},.95) 80%, rgb(${tone}) 100%)`,
-                }}
-              />
-              <p className="relative min-h-[3rem] text-base font-semibold leading-6 text-white drop-shadow">
-                “<TypingText text={motto} delay={i * 700} />”
-              </p>
-              <div className="relative">
-                <p className="text-xs text-navy/70">{time}</p>
-                <p className="mt-1 text-2xl font-bold text-navy">{t}</p>
+            <div key={t} className="group flex flex-col overflow-hidden rounded-[1.5rem] bg-white shadow-lg transition hover:-translate-y-1">
+              {/* 사진: 모든 부서 같은 비율·같은 톤으로 맞춤 */}
+              <div className="relative aspect-[4/3] overflow-hidden">
+                <div
+                  className="absolute inset-0 bg-cover bg-center saturate-[.9] transition duration-700 group-hover:scale-105"
+                  style={{ backgroundImage: `url(${deptPhotos[t] ?? img})` }}
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[rgba(10,30,45,.75)] via-[rgba(10,30,45,.1)] to-transparent" />
+                <p className="absolute inset-x-4 bottom-3 min-h-[2.5rem] text-sm font-semibold leading-5 text-white drop-shadow">
+                  “<TypingText text={motto} delay={i * 700} />”
+                </p>
+              </div>
+              <div className="flex-1 px-5 py-4" style={{ background: `rgb(${tone})` }}>
+                <p className="text-2xl font-bold text-navy">{t}</p>
+                <p className="mt-1 text-xs text-navy/70">{time}</p>
               </div>
             </div>
           ))}
         </div>
-        <p className="mt-10 text-center text-sm text-white/50">중보기도모임 · 화요일 저녁 7:00</p>
+        <p className="mt-10 text-center text-sm text-white/50">중보기도모임 · 화요일 저녁 8:00</p>
       </section>
 
       {/* News */}
