@@ -38,7 +38,6 @@ export default function NextGen({ page }: { page: SubPage }) {
       {verse && (
         <blockquote className="relative rounded-[2rem] bg-gradient-to-br from-[#029dca] to-[#9ec749] p-[2px]">
           <div className="rounded-[calc(2rem-2px)] bg-white px-8 py-12 text-center md:px-16">
-            <span className="block font-serif text-6xl leading-none text-[#029dca]/25">“</span>
             <p className="mb-4 text-xs font-bold uppercase tracking-[0.3em] text-gold">주제 성구</p>
             <p className="text-lg leading-9 text-navy md:text-xl">{verse}</p>
           </div>
