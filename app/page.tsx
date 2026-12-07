@@ -290,7 +290,7 @@ export default async function Home() {
           style={{ backgroundImage: `url(${IMG.kids})` }}
         />
         <div className="mx-auto grid max-w-6xl grid-cols-2 gap-4 md:grid-cols-4">
-          {nextGen.map(({ t, time, motto, tone, img }, i) => (
+          {nextGen.map(({ t, time, motto, tone, img }) => (
             <div key={t} className="group flex flex-col overflow-hidden rounded-[1.5rem] bg-white shadow-lg transition hover:-translate-y-1">
               {/* 사진: 모든 부서 같은 비율·같은 톤으로 맞춤 */}
               <div className="relative aspect-[4/3] overflow-hidden">
@@ -300,7 +300,7 @@ export default async function Home() {
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[rgba(10,30,45,.75)] via-[rgba(10,30,45,.1)] to-transparent" />
                 <p className="absolute inset-x-4 bottom-3 min-h-[2.5rem] text-sm font-semibold leading-5 text-white drop-shadow">
-                  “<TypingText text={motto} delay={i * 700} />”
+                  {motto}
                 </p>
               </div>
               <div className="flex-1 px-5 py-4" style={{ background: `rgb(${tone})` }}>
