@@ -93,8 +93,9 @@ export default async function Home() {
             <span className="text-gold">행복한 다산교회</span>
           </h1>
           <p className="mx-auto mt-8 max-w-2xl text-xl text-navy/60 md:text-2xl">
-            “그들이 사도의 가르침을 받아 서로 교제하고 떡을 떼며 오로지 기도하기를 힘쓰니라”
-            <span className="mt-2 block text-lg">사도행전 2:42</span>
+            <span className="mb-3 block font-bold text-navy">2027 표어 · 부흥케 하옵소서! (교회 설립 120주년)</span>
+            “이와 같이 주의 말씀이 힘이 있어 흥왕하여 세력을 얻으니라”
+            <span className="mt-2 block text-lg">사도행전 19:20</span>
           </p>
           <div className="mt-10 flex flex-wrap justify-center gap-3">
             <Pill href="#worship" dark>
