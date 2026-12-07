@@ -1,3 +1,4 @@
+import { getDeptAlbum } from "@/lib/queries";
 import SectionNav, { PageTitle } from "@/app/components/SectionNav";
 import { notFound } from "next/navigation";
 import { SECTIONS, findPage } from "@/lib/sitePages";
@@ -27,6 +28,9 @@ export default async function InfoPage({ params }: { params: Promise<{ slug: str
   const f = findPage(slug);
   if (!f) notFound();
   const { page } = f;
+  const DEPT: Record<string, string> = { kinder: "유치부", children: "유초등부", teens: "중고등부", youth: "청년부" };
+  const album = DEPT[slug] ? await getDeptAlbum(DEPT[slug]) : [];
+  const images = album.length ? album : page.images; // 다음세대: 다산앨범 최신 사진 (3개월마다 갱신)
   const empty = !page.body && !page.info && !page.groups && !page.history && !page.video && !page.people && !page.places;
 
   return (
@@ -41,7 +45,7 @@ export default async function InfoPage({ params }: { params: Promise<{ slug: str
           {BOARD_CATEGORY[slug] ? (
             <Bulletin category={BOARD_CATEGORY[slug]} />
           ) : ["kinder", "children", "teens", "youth"].includes(slug) ? (
-            <NextGen page={page} />
+            <NextGen page={images ? { ...page, images } : page} />
           ) : slug === "domestic" || slug === "overseas" ? (
             <Mission page={page} />
           ) : slug === "worship" ? (
@@ -189,9 +193,9 @@ export default async function InfoPage({ params }: { params: Promise<{ slug: str
                   ))}
                 </dl>
               )}
-              {page.images && slug !== "greeting" && slug !== "logo" && (
+              {images && slug !== "greeting" && slug !== "logo" && (
                 <div className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-3">
-                  {page.images.map((src) => (
+                  {images.map((src) => (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img key={src} src={src} alt="" loading="lazy" className="aspect-[3/2] w-full rounded-xl object-cover" />
                   ))}

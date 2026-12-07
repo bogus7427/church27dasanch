@@ -171,20 +171,21 @@ const DEPT_MATCH: Record<string, string[]> = {
   중고등부: ["%중고등%", "%중등부%"],
   청년부: ["%청년%"],
 };
-export async function getDeptPhotos(): Promise<Record<string, string>> {
+export async function getDeptAlbum(dept: string, n = 6): Promise<string[]> {
   "use cache";
   cacheLife({ stale: 60 * 60, revalidate: 60 * 60 * 24 * 90, expire: 60 * 60 * 24 * 120 });
-  const out: Record<string, string> = {};
-  await Promise.all(
-    Object.entries(DEPT_MATCH).map(async ([dept, pats]) => {
-      const { data } = await supabase
-        .from("photos")
-        .select("image_url")
-        .or(pats.map((p) => `title.ilike.${p}`).join(","))
-        .order("taken_at", { ascending: false })
-        .limit(1);
-      if (data?.[0]?.image_url) out[dept] = data[0].image_url;
-    }),
-  );
-  return out;
+  const pats = DEPT_MATCH[dept];
+  if (!pats) return [];
+  const { data, error } = await supabase
+    .from("photos")
+    .select("image_url")
+    .or(pats.map((p) => `title.ilike.${p}`).join(","))
+    .order("taken_at", { ascending: false })
+    .limit(n);
+  if (error) console.error("[supabase]", error.message);
+  return (data ?? []).map((r) => r.image_url as string).filter(Boolean);
+}
+export async function getDeptPhotos(): Promise<Record<string, string>> {
+  const entries = await Promise.all(Object.keys(DEPT_MATCH).map(async (d) => [d, (await getDeptAlbum(d))[0]] as const));
+  return Object.fromEntries(entries.filter(([, u]) => u));
 }
