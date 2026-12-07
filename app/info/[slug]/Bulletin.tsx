@@ -20,6 +20,7 @@ export default function Bulletin({ category = "주보" }: { category?: string })
   const [rows, setRows] = useState<Row[] | null>(null);
   const [open, setOpen] = useState<number | null>(null);
   const [shown, setShown] = useState(PAGE);
+  const [year, setYear] = useState<string | null>(null);
   const { user, isAdmin, canComment } = useProfile();
   const isColumn = isMemberBoard(category); // 다산칼럼·교우소식·중보기도: 회원 누구나 글쓰기
 
@@ -58,16 +59,39 @@ export default function Bulletin({ category = "주보" }: { category?: string })
       </div>
     );
 
+  const years = category === "주보" ? [...new Set(rows.map((r) => r.created_at.slice(0, 4)))] : [];
+  const curYear = year ?? years[0];
+  const list = curYear ? rows.filter((r) => r.created_at.startsWith(curYear)) : rows; // 주보: 연도별
+
   return (
     <div>
       {writeBtn}
+      {years.length > 0 && (
+        <div className="mb-6 flex flex-wrap justify-center gap-2">
+          {years.map((y) => (
+            <button
+              key={y}
+              onClick={() => {
+                setYear(y);
+                setOpen(null);
+                setShown(PAGE);
+              }}
+              className={`rounded-full px-6 py-2.5 font-bold transition ${
+                y === curYear ? "bg-navy text-white shadow" : "border border-navy/15 text-navy/60 hover:border-navy hover:text-navy"
+              }`}
+            >
+              {y}년
+            </button>
+          ))}
+        </div>
+      )}
       <div className="grid grid-cols-[60px_1fr_110px] border-y-2 border-navy py-3 text-center text-sm font-bold text-navy">
         <span>번호</span>
         <span>제목</span>
         <span>날짜</span>
       </div>
       <ul>
-        {rows.slice(0, shown).map((r, i) => {
+        {list.slice(0, shown).map((r, i) => {
           const lines = (r.content ?? "").split("\n");
           const imgs = lines.filter(isImg).map((l) => l.replace("[이미지] ", ""));
           const vids = lines.filter(isVid).map((l) => l.match(/(?:v=|youtu\.be\/|embed\/)([\w-]{11})/)?.[1]).filter(Boolean);
@@ -79,7 +103,7 @@ export default function Bulletin({ category = "주보" }: { category?: string })
                 onClick={() => setOpen(isOpen ? null : r.id)}
                 className={`grid w-full grid-cols-[60px_1fr_110px] items-center py-4 text-center hover:bg-cream ${isOpen ? "bg-cream" : ""}`}
               >
-                <span className="text-sm text-navy/40">{rows.length - i}</span>
+                <span className="text-sm text-navy/40">{list.length - i}</span>
                 <span className="text-left font-semibold text-navy">
                   {r.title} <span className="ml-1 text-xs text-navy/40">{isOpen ? "▲" : "▼"}</span>
                 </span>
@@ -120,13 +144,13 @@ export default function Bulletin({ category = "주보" }: { category?: string })
           );
         })}
       </ul>
-      {rows.length > shown && (
+      {list.length > shown && (
         <div className="mt-10 text-center">
           <button
             onClick={() => setShown((n) => n + PAGE)}
             className="rounded-full border border-navy/20 px-10 py-3 text-sm text-navy hover:border-navy"
           >
-            더 보기 ({shown} / {rows.length})
+            더 보기 ({shown} / {list.length})
           </button>
         </div>
       )}
