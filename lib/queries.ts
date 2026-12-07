@@ -167,21 +167,32 @@ export async function getSiteTexts() {
 /** 다음세대 카드 사진: 다산앨범에서 부서 이름이 들어간 최신 사진. 3개월마다 다시 확인 */
 const DEPT_MATCH: Record<string, string[]> = {
   유치부: ["%유치부%"],
-  유초등부: ["%유초등%", "%주일학교%"],
-  중고등부: ["%중고등%", "%중등부%"],
-  청년부: ["%청년%"],
+  유초등부: ["%유초등%"],
+  중고등부: ["%중고등%"],
+  청년부: ["%청년부%"],
 };
+/** 다른 부서가 섞인 사진 제외 (청년2부, 여러 부서 합동 등) */
+const DEPT_EXCLUDE: Record<string, string[]> = {
+  유치부: ["%유초등%", "%중고등%", "%청년%"],
+  유초등부: ["%유치부%", "%중고등%", "%중등부%", "%청년%"],
+  중고등부: ["%유치부%", "%유초등%", "%주일학교%", "%청년%", "%여름수련회 특송%"],
+  청년부: ["%2부%", "%중고등%", "%유초등%", "%헌신예배%"],
+};
+/** 사진을 직접 보고 뺀 것 (청년부: 어른이 많이 보여 청년2부로 보이는 사진) */
+const DEPT_BLOCK_IDS: Record<string, number[]> = { 청년부: [1306, 1307, 1308, 1314] };
 export async function getDeptAlbum(dept: string, n = 6): Promise<string[]> {
   "use cache";
   cacheLife({ stale: 60 * 60, revalidate: 60 * 60 * 24 * 90, expire: 60 * 60 * 24 * 120 });
   const pats = DEPT_MATCH[dept];
   if (!pats) return [];
-  const { data, error } = await supabase
+  let q = supabase
     .from("photos")
     .select("image_url")
-    .or(pats.map((p) => `title.ilike.${p}`).join(","))
-    .order("taken_at", { ascending: false })
-    .limit(n);
+    .or(pats.map((p) => `title.ilike.${p}`).join(","));
+  for (const x of DEPT_EXCLUDE[dept] ?? []) q = q.not("title", "ilike", x);
+  const block = DEPT_BLOCK_IDS[dept];
+  if (block) q = q.not("id", "in", `(${block.join(",")})`);
+  const { data, error } = await q.order("taken_at", { ascending: false }).limit(n);
   if (error) console.error("[supabase]", error.message);
   return (data ?? []).map((r) => r.image_url as string).filter(Boolean);
 }
