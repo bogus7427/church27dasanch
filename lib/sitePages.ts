@@ -287,8 +287,7 @@ export const SECTIONS: Section[] = [
     en: "Fellowship",
     pages: [
       { slug: "bulletin", title: "주보", kind: "board" },
-      { slug: "news", title: "교회소식", kind: "board", href: "/info/bulletin" },
-      { slug: "prayer", title: "중보기도", kind: "board" },
+      { slug: "newcomer", title: "새가족", kind: "page", href: "/newcomer" },
     ],
   },
 ];
