@@ -12,7 +12,7 @@ const YOUTUBE_CHANNEL_URL = "https://www.youtube.com/channel/UCkod_nlZU68XS0ZSjy
 type Row = { id: number; title: string; content: string | null; created_at: string; author_name: string | null; author_id: string | null };
 const PAGE = 20;
 const VIDEO_MAX = 20;
-const VIDEO_BOARDS = ["찬양대", "찬양팀", "특별행사", "초청강의"]; // 유튜브 영상 게시판 → 아래 채널 안내
+const VIDEO_BOARDS = ["금요기도회", "찬양대", "찬양팀", "특별행사", "초청강의"]; // 유튜브 영상 게시판 → 아래 채널 안내
 const isVid = (l: string) => l.startsWith("[영상] ");
 const isImg = (l: string) => l.startsWith("[이미지] ") || /^https?:\/\/\S+\.(jpe?g|png|gif)$/i.test(l);
 

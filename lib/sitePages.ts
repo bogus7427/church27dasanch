@@ -123,6 +123,7 @@ export const SECTIONS: Section[] = [
     en: "Word & Praise",
     pages: [
       { slug: "sermon", title: "주일설교", kind: "board", href: "/video" },
+      { slug: "friday", title: "금요기도회", kind: "board" },
       { slug: "lecture", title: "초청강의", kind: "board" },
       { slug: "choir", title: "찬양대", kind: "board" },
       { slug: "praise", title: "찬양팀", kind: "board" },
