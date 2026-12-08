@@ -46,10 +46,10 @@ function Pill({ href, children, dark }: { href: string; children: React.ReactNod
 
 // 기존 홈페이지(dasanch.kr) 교회학교 안내
 const nextGen = [
-  { t: "유치부", time: "주일 오전 9:00 · 유치부실", motto: "예수님! 닮고 싶어요!", tone: "205,234,244", img: IMG.toddler },
-  { t: "유초등부", time: "주일 오전 9:00 / 오후 1:30 · 유초등부실", motto: "주의 뜻이 이루어지도록 해요!!", tone: "190,228,214", img: IMG.children },
-  { t: "중고등부", time: "주일 오전 9:00 · 교육관 1층", motto: "좋은 열매를 맺는 바른생활 루틴이!", tone: "216,236,186", img: IMG.teens },
-  { t: "청년부", time: "주일 오후 1:40", motto: "내가 여기 있나이다 나를 보내소서", tone: "176,214,132", img: IMG.youth },
+  { t: "유치부", time: "주일 오전 9:00 · 유치부실", motto: "예수님! 닮고 싶어요!", tone: "205,234,244", img: IMG.toddler, slug: "kinder" },
+  { t: "유초등부", time: "주일 오전 9:00 / 오후 1:30 · 유초등부실", motto: "주의 뜻이 이루어지도록 해요!!", tone: "190,228,214", img: IMG.children, slug: "children" },
+  { t: "중고등부", time: "주일 오전 9:00 · 교육관 1층", motto: "좋은 열매를 맺는 바른생활 루틴이!", tone: "216,236,186", img: IMG.teens, slug: "teens" },
+  { t: "청년부", time: "주일 오후 1:40", motto: "내가 여기 있나이다 나를 보내소서", tone: "176,214,132", img: IMG.youth, slug: "youth" },
 ];
 
 /** 소식 미리보기: 이미지·영상 줄은 빼고 글만 */
@@ -416,8 +416,8 @@ export default async function Home() {
           style={{ backgroundImage: `url(${IMG.kids})` }}
         />
         <div className="mx-auto grid max-w-6xl grid-cols-2 gap-4 md:grid-cols-4">
-          {nextGen.map(({ t, time, motto, tone, img }) => (
-            <div key={t} className="group flex flex-col overflow-hidden rounded-[1.5rem] bg-white shadow-lg transition hover:-translate-y-1">
+          {nextGen.map(({ t, time, motto, tone, img, slug }) => (
+            <Link key={t} href={`/info/${slug}#tabs`} className="group flex flex-col overflow-hidden rounded-[1.5rem] bg-white shadow-lg transition hover:-translate-y-1">
               {/* 사진: 모든 부서 같은 비율·같은 톤으로 맞춤 */}
               <div className="relative aspect-[4/3] overflow-hidden">
                 <div
@@ -433,7 +433,7 @@ export default async function Home() {
                 <p className="text-2xl font-bold text-navy">{t}</p>
                 <p className="mt-1 text-xs text-navy/70">{time}</p>
               </div>
-            </div>
+            </Link>
           ))}
         </div>
         <p className="mt-10 text-center text-sm text-white/50">중보기도모임 · 화요일 저녁 8:00</p>
