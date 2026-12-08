@@ -46,7 +46,7 @@ export default async function InfoPage({ params }: { params: Promise<{ slug: str
             <Bulletin category={BOARD_CATEGORY[slug]} />
           ) : ["kinder", "children", "teens", "youth"].includes(slug) ? (
             <NextGen page={images ? { ...page, images } : page} />
-          ) : slug === "domestic" || slug === "overseas" ? (
+          ) : slug === "domestic" || slug === "overseas" || slug === "agency" ? (
             <Mission page={page} />
           ) : slug === "worship" ? (
             <Worship />

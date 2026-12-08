@@ -14,7 +14,7 @@ export default function Mission({ page }: { page: SubPage }) {
       {/* 표어 + 대표 사진 */}
       <div className="grid items-center gap-10 md:grid-cols-2">
         <div>
-          <p className="text-sm font-bold tracking-widest text-gold">{page.title === "해외선교" ? "OVERSEAS MISSION" : "DOMESTIC MISSION"}</p>
+          <p className="text-sm font-bold tracking-widest text-gold">{page.title === "해외선교" ? "OVERSEAS MISSION" : page.title === "기관선교" ? "AGENCY MISSION" : "DOMESTIC MISSION"}</p>
           <p className={`${brush.className} mt-3 text-5xl leading-tight text-[#a88a55] md:text-6xl`}>
             {isVerse ? "땅끝까지 복음을" : page.lead?.split(" · ").map((l) => <span key={l} className="block">{l}</span>)}
           </p>
