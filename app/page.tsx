@@ -131,7 +131,7 @@ export default async function Home() {
               </div>
               <span className="absolute right-6 top-6 grid h-10 w-10 place-items-center rounded-full bg-white/15 text-lg backdrop-blur transition duration-500 group-hover:rotate-[-45deg] group-hover:bg-white group-hover:text-navy">→</span>
             </a>
-            <a href="/info/worship" className="hero-card group relative flex aspect-[4/3] flex-col md:aspect-[16/9] justify-end overflow-hidden rounded-[2rem] bg-olive p-7 text-left text-white" style={{ animationDelay: "0.4s" }}>
+            <Link href="/info/worship" className="hero-card group relative flex aspect-[4/3] flex-col md:aspect-[16/9] justify-end overflow-hidden rounded-[2rem] bg-olive p-7 text-left text-white" style={{ animationDelay: "0.4s" }}>
               <div className="hero-zoom absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url(${IMG.cross})`, animationDelay: "-12s" }} />
               <div className="absolute inset-0 bg-gradient-to-t from-[rgba(63,165,138,.95)] to-[rgba(63,165,138,.3)]" />
               <div className="hero-text relative">
@@ -139,7 +139,7 @@ export default async function Home() {
                 <p className="mt-1 text-xl font-bold">{worships[0]?.time ?? "오전 11:00"}</p>
               </div>
               <span className="absolute right-6 top-6 grid h-10 w-10 place-items-center rounded-full bg-white/15 text-lg backdrop-blur transition duration-500 group-hover:rotate-[-45deg] group-hover:bg-white group-hover:text-[#3fa58a]">→</span>
-            </a>
+            </Link>
           </div>
         </div>
 
