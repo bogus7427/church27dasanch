@@ -9,6 +9,7 @@ import Worship from "./Worship";
 import NextGen from "./NextGen";
 import Mission from "./Mission";
 import Bulletin from "./Bulletin";
+import { VISION_ICONS } from "@/app/components/VisionIcons";
 
 // 기존 홈페이지에서 가져온 글을 보여주는 메뉴 → posts 표의 분류
 const BOARD_CATEGORY: Record<string, string> = { bulletin: "주보", friday: "금요기도회", column: "다산칼럼", lecture: "초청강의", event: "특별행사", choir: "찬양대", praise: "찬양팀", members: "교우소식", prayer: "중보기도" };
@@ -98,6 +99,11 @@ export default async function InfoPage({ params }: { params: Promise<{ slug: str
                           <span className="mt-1 block text-xl font-bold tracking-tight text-navy transition group-hover:translate-x-1">
                             {v.replace(/^\d+\.\s*/, "")}
                           </span>
+                        </span>
+                        <span title={k} className="ml-auto grid h-12 w-12 shrink-0 place-items-center rounded-full bg-[#e7f3f8] text-[#0b8fc0]">
+                          <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" role="img" aria-label={k}>
+                            {VISION_ICONS[i]}
+                          </svg>
                         </span>
                       </li>
                     ))}

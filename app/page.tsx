@@ -7,19 +7,9 @@ import { WEEKLY } from "@/lib/weekly";
 import { pickRows, pickText, type TextKey } from "@/lib/siteTexts";
 import TypingText from "./components/TypingText";
 import { findPage } from "@/lib/sitePages";
+import { VISION_ICONS } from "./components/VisionIcons";
 
 const LOGO = findPage("logo")!.page; // 교회소개 > 교회로고 와 같은 내용
-/** 핵심 비전 아이콘: 십자가 · 성경책 · 날개 · 원 · 지구 */
-const VISION_ICONS = [
-  <path key="c" d="M12 3v18M6 9h12" />,
-  <path key="b" d="M12 6c-2-1.5-5-2-8-1.5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13c-3-.5-6 0-8 1.5zM12 6v13" />,
-  <path key="w" d="M12 18C9 12 5 10 2 10c2 3 4 6 10 8zm0 0c3-6 7-8 10-8-2 3-4 6-10 8zM12 18c-2-5-3-8-6-11M12 18c2-5 3-8 6-11" />,
-  <circle key="o" cx="12" cy="12" r="8" />,
-  <g key="g">
-    <circle cx="12" cy="12" r="9" />
-    <path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" />
-  </g>,
-];
 
 const fmt = (d: string, full = true) => {
   const [y, m, day] = d.slice(0, 10).split("-");
