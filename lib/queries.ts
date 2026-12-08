@@ -157,7 +157,7 @@ export async function getBoardVideos() {
   const { data, error } = await supabase
     .from("posts")
     .select("title,content,created_at")
-    .in("category", ["찬양대", "찬양팀", "특별행사", "초청강의"])
+    .in("category", ["금요기도회", "찬양대", "찬양팀", "특별행사", "초청강의"])
     .ilike("content", "%[영상]%")
     .order("created_at", { ascending: false })
     .limit(80);

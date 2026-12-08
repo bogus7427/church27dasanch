@@ -8,14 +8,14 @@ export default async function QuickMenu() {
   return (
     <aside
       aria-label="예배 안내"
-      className="fixed right-0 top-1/2 z-[55] hidden w-52 -translate-y-1/2 overflow-hidden rounded-l-2xl bg-white/95 shadow-[0_10px_40px_-10px_rgba(22,56,79,0.45)] backdrop-blur lg:block"
+      className="fixed right-0 top-1/2 z-[55] hidden w-64 -translate-y-1/2 overflow-hidden rounded-l-2xl bg-white/95 shadow-[0_10px_40px_-10px_rgba(22,56,79,0.45)] backdrop-blur lg:block"
     >
-      <Link href="/info/worship" className="block bg-navy px-4 py-2.5 text-center text-sm font-bold tracking-widest text-white hover:bg-gold">
+      <Link href="/info/worship" className="block bg-navy px-4 py-4 text-center text-lg font-bold tracking-widest text-white hover:bg-gold">
         예배 안내
       </Link>
-      <ul className="divide-y divide-navy/10 px-3 py-1">
+      <ul className="divide-y divide-navy/10 px-4 py-2">
         {worships.map((w) => (
-          <li key={w.id} className="flex items-baseline justify-between gap-2 py-1.5 text-[12px]">
+          <li key={w.id} className="flex items-baseline justify-between gap-2 py-3 text-[15px]">
             <span className="truncate font-semibold text-navy">{w.name}</span>
             <span className="shrink-0 font-bold text-gold">{w.time}</span>
           </li>

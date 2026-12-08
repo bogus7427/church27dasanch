@@ -218,6 +218,71 @@ export default async function Home() {
         </div>
       </section>
 
+      {/* News */}
+      {pickRows(saved, "home_events").length > 0 && (
+      <section id="events" className="scroll-mt-20 px-5 pt-28">
+        <div className="mx-auto max-w-6xl">
+          <p className="text-center text-sm font-bold uppercase tracking-[0.3em] text-gold">2027 Events</p>
+          <h2 className="mt-3 text-center text-4xl font-extrabold tracking-tight text-navy md:text-5xl">{pickText(saved, "home_events_title")}</h2>
+          <div className="mt-12 grid gap-6 md:grid-cols-2">
+            {pickRows(saved, "home_events").map(([d, t, s = ""]) => (
+              <div key={t} className="rounded-3xl border border-navy/10 bg-white p-8 shadow-sm">
+                <p className="font-bold text-gold">{d}</p>
+                <p className="mt-2 text-2xl font-extrabold text-navy">{t}</p>
+                <p className="mt-2 text-navy/60">{s}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+      )}
+
+      <section id="news" className="scroll-mt-20 px-5 py-28">
+        <Heading title="교회 소식" desc="다산교회의 새로운 이야기" />
+        <div className="mx-auto max-w-4xl">
+          {/* 이번 주 주보: 가장 최근 주보 이미지만 */}
+          {bulletin && bulletin.images.length > 0 && (
+            <div className="mb-10">
+              <div className="mb-4 flex items-end justify-between">
+                <p className="text-lg font-bold text-navy">
+                  이번 주 주보 <span className="ml-2 text-sm font-normal text-navy/40">{bulletin.date.replaceAll("-", ".")}</span>
+                </p>
+                <Link href="/info/bulletin" className="text-sm font-semibold text-gold hover:underline">
+                  지난 주보 보기 →
+                </Link>
+              </div>
+              <div className={`grid gap-4 ${bulletin.images.length > 1 ? "md:grid-cols-2" : ""}`}>
+                {bulletin.images.map((src, i) => (
+                  <a key={src} href={src} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-2xl bg-white shadow-sm transition hover:shadow-lg">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={src} alt={`이번 주 주보 ${i + 1}면`} loading="lazy" className="w-full" />
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
+          {news.length === 0 && !bulletin?.images.length && <Empty text="등록된 소식이 없습니다." />}
+          <ul className="space-y-3">
+            {news.map((n) => (
+              <li key={n.href ?? n.id}>
+                <a href={n.href ?? `/news/${n.id}`} className="flex items-center gap-5 rounded-2xl bg-white px-6 py-5 transition hover:shadow-md">
+                  <span className="rounded-full bg-cream px-3 py-1 text-xs font-semibold text-gold">{n.tag}</span>
+                  <span className="flex-1 font-semibold text-navy">{n.title}</span>
+                  <span className="text-sm text-navy/40">{fmt(n.created_at, false)}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          {news.length > 0 && (
+            <div className="mt-8 text-center">
+              <Pill href="/board" dark>
+                소식 전체 보기
+              </Pill>
+            </div>
+          )}
+        </div>
+      </section>
+
       {/* 다산앨범: 최근 행사 사진 */}
       {albums.length > 0 && (
         <section id="album" className="scroll-mt-20 px-5 py-28">
@@ -325,71 +390,6 @@ export default async function Home() {
           ))}
         </div>
         <p className="mt-10 text-center text-sm text-white/50">중보기도모임 · 화요일 저녁 8:00</p>
-      </section>
-
-      {/* News */}
-      {pickRows(saved, "home_events").length > 0 && (
-      <section id="events" className="scroll-mt-20 px-5 pt-28">
-        <div className="mx-auto max-w-6xl">
-          <p className="text-center text-sm font-bold uppercase tracking-[0.3em] text-gold">2027 Events</p>
-          <h2 className="mt-3 text-center text-4xl font-extrabold tracking-tight text-navy md:text-5xl">{pickText(saved, "home_events_title")}</h2>
-          <div className="mt-12 grid gap-6 md:grid-cols-2">
-            {pickRows(saved, "home_events").map(([d, t, s = ""]) => (
-              <div key={t} className="rounded-3xl border border-navy/10 bg-white p-8 shadow-sm">
-                <p className="font-bold text-gold">{d}</p>
-                <p className="mt-2 text-2xl font-extrabold text-navy">{t}</p>
-                <p className="mt-2 text-navy/60">{s}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-      )}
-
-      <section id="news" className="scroll-mt-20 px-5 py-28">
-        <Heading title="교회 소식" desc="다산교회의 새로운 이야기" />
-        <div className="mx-auto max-w-4xl">
-          {/* 이번 주 주보: 가장 최근 주보 이미지만 */}
-          {bulletin && bulletin.images.length > 0 && (
-            <div className="mb-10">
-              <div className="mb-4 flex items-end justify-between">
-                <p className="text-lg font-bold text-navy">
-                  이번 주 주보 <span className="ml-2 text-sm font-normal text-navy/40">{bulletin.date.replaceAll("-", ".")}</span>
-                </p>
-                <Link href="/info/bulletin" className="text-sm font-semibold text-gold hover:underline">
-                  지난 주보 보기 →
-                </Link>
-              </div>
-              <div className={`grid gap-4 ${bulletin.images.length > 1 ? "md:grid-cols-2" : ""}`}>
-                {bulletin.images.map((src, i) => (
-                  <a key={src} href={src} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-2xl bg-white shadow-sm transition hover:shadow-lg">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={src} alt={`이번 주 주보 ${i + 1}면`} loading="lazy" className="w-full" />
-                  </a>
-                ))}
-              </div>
-            </div>
-          )}
-          {news.length === 0 && !bulletin?.images.length && <Empty text="등록된 소식이 없습니다." />}
-          <ul className="space-y-3">
-            {news.map((n) => (
-              <li key={n.href ?? n.id}>
-                <a href={n.href ?? `/news/${n.id}`} className="flex items-center gap-5 rounded-2xl bg-white px-6 py-5 transition hover:shadow-md">
-                  <span className="rounded-full bg-cream px-3 py-1 text-xs font-semibold text-gold">{n.tag}</span>
-                  <span className="flex-1 font-semibold text-navy">{n.title}</span>
-                  <span className="text-sm text-navy/40">{fmt(n.created_at, false)}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-          {news.length > 0 && (
-            <div className="mt-8 text-center">
-              <Pill href="/board" dark>
-                소식 전체 보기
-              </Pill>
-            </div>
-          )}
-        </div>
       </section>
 
       {/* CTA + 오시는 길 */}

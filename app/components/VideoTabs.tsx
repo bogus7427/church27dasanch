@@ -9,11 +9,15 @@ import { classify } from "@/lib/classifyVideo";
 const isPraise = (t: string) => /찬양|워십|worship/i.test(t);
 const CATS = [
   ["sermon", "예배 · 설교", "/video"],
+  ["friday", "금요기도회", "/info/friday"],
   ["praise", "찬양", "/info/choir"],
   ["team", "찬양팀", "/info/praise"],
 ] as const;
 type Cat = (typeof CATS)[number][0];
-const catOf = (t: string): Cat => (classify(t) === "찬양팀" ? "team" : isPraise(t) ? "praise" : "sermon");
+const catOf = (t: string): Cat => {
+  const c = classify(t);
+  return c === "찬양팀" ? "team" : c === "금요기도회" ? "friday" : isPraise(t) ? "praise" : "sermon";
+};
 
 export default function VideoTabs({ videos, channelUrl }: { videos: CoverVideo[]; channelUrl: string }) {
   const [cat, setCat] = useState<Cat>("sermon");
