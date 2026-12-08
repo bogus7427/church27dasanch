@@ -157,6 +157,7 @@ export const SECTIONS: Section[] = [
         body: ["“그러므로 어리석은 자가 되지 말고 오직 주의 뜻이 무엇인가 이해하라” (에베소서 5장 17절)"],
         info: [
           ["예배", `${sunday9} / 오후 1:30 · 유초등부실`],
+          ["지도", "김미숙 전도사"],
           ["부장", "이영희"],
         ],
         images: ["/info/children-1.png", "/info/children-2.png"],
@@ -171,6 +172,7 @@ export const SECTIONS: Section[] = [
         ],
         info: [
           ["예배", `${sunday9} · 교육관 1층`],
+          ["지도", "이경식 목사"],
           ["부장", "이상유"],
         ],
         images: ["/info/teens-2.png", "/info/teens-3.jpg", "/info/teens-4.jpg", "/info/teens-5.jpg"],
@@ -188,6 +190,7 @@ export const SECTIONS: Section[] = [
         ],
         info: [
           ["예배", "주일 오후 1:40 · 교육관 1층"],
+          ["지도", "박충진 목사"],
           ["부장", "정문기"],
         ],
         images: Array.from({ length: 5 }, (_, i) => `/info/youth-${i + 1}.jpg`),
