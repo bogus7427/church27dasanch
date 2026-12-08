@@ -1,14 +1,16 @@
 import Link from "next/link";
 import { getHomeData } from "@/lib/queries";
+import QuickMenuShell from "./QuickMenuShell";
 
 /** 오른쪽 가운데 고정 배너: 예배 시간 안내 (넓은 화면에서만) */
 export default async function QuickMenu() {
   const { worships } = await getHomeData();
   if (!worships.length) return null;
   return (
+    <QuickMenuShell>
     <aside
       aria-label="예배 안내"
-      className="fixed right-0 top-1/2 z-[55] hidden w-64 -translate-y-1/2 overflow-hidden rounded-l-2xl bg-white/95 shadow-[0_10px_40px_-10px_rgba(22,56,79,0.45)] backdrop-blur lg:block"
+      className="w-64 overflow-hidden rounded-l-2xl bg-white/95 shadow-[0_10px_40px_-10px_rgba(22,56,79,0.45)] backdrop-blur"
     >
       <Link href="/info/worship" className="block bg-navy px-4 py-4 text-center text-lg font-bold tracking-widest text-white hover:bg-gold">
         예배 안내
@@ -22,5 +24,6 @@ export default async function QuickMenu() {
         ))}
       </ul>
     </aside>
+    </QuickMenuShell>
   );
 }
