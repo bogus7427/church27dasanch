@@ -8,6 +8,8 @@ import { pickRows, pickText, type TextKey } from "@/lib/siteTexts";
 import TypingText from "./components/TypingText";
 import { findPage } from "@/lib/sitePages";
 import { VISION_ICONS } from "./components/VisionIcons";
+import Reveal from "./components/Reveal";
+import CountUp from "./components/CountUp";
 
 const LOGO = findPage("logo")!.page; // 교회소개 > 교회로고 와 같은 내용
 
@@ -22,7 +24,7 @@ function Empty({ text }: { text: string }) {
 
 function Heading({ title, desc, light }: { title: string; desc: string; light?: boolean }) {
   return (
-    <div className="mx-auto mb-14 max-w-2xl text-center">
+    <div className="reveal mx-auto mb-14 max-w-2xl text-center">
       <h2 className={`text-5xl font-extrabold tracking-tight md:text-6xl lg:text-7xl ${light ? "text-white" : "text-navy"}`}>{title}</h2>
       <p className={`mt-5 text-xl md:text-2xl ${light ? "text-white/70" : "text-navy/60"}`}>{desc}</p>
     </div>
@@ -162,12 +164,46 @@ export default async function Home() {
         </figure>
       </section>
 
+      {/* 소식 띠(무한 마퀴) + 숫자로 보는 다산교회(카운트 업) */}
+      <div className="marquee overflow-hidden border-y border-navy/10 bg-navy py-4 text-white" aria-label="교회 소식">
+        <div className="marquee-track flex w-max gap-12 whitespace-nowrap">
+          {[0, 1].map((dup) => (
+            <div key={dup} className="flex gap-12" aria-hidden={dup === 1}>
+              {[pickText(saved, "home_motto"), ...news.map((n) => n.title), ...albums.slice(0, 3).map((a) => `다산앨범 · ${a.title}`)].map((t, i) => (
+                <span key={i} className="flex items-center gap-12 text-lg font-semibold">
+                  {t}
+                  <span className="text-gold">✦</span>
+                </span>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="mx-auto grid max-w-5xl grid-cols-2 gap-6 px-5 pt-20 text-center md:grid-cols-4">
+        {(
+          [
+            [1907, "년 설립", "다산 땅의 첫 교회"],
+            [-1907, "년", "이어온 믿음의 역사"], // 음수 = 그 해부터 올해까지 햇수 (브라우저에서 계산)
+            [LOGO.info!.length, "가지", "핵심 비전"],
+            [worships.length, "개", "예배와 모임"],
+          ] as const
+        ).map(([n, u, d]) => (
+          <div key={d} className="reveal">
+            <p className="text-5xl font-extrabold tracking-tight text-navy md:text-6xl">
+              <CountUp to={n} />
+              <span className="ml-1 text-xl font-bold text-gold">{u}</span>
+            </p>
+            <p className="mt-2 text-sm text-navy/60">{d}</p>
+          </div>
+        ))}
+      </div>
+
       {/* About */}
       <section id="about" className="scroll-mt-20 px-5 py-28">
         <Heading title={pickText(saved, "home_practice_title")} desc={pickText(saved, "home_practice_desc")} />
         <div className="mx-auto grid max-w-6xl gap-5 md:grid-cols-3">
           {pickRows(saved, "home_practice").map(([t, d = ""], i) => [String(i + 1).padStart(2, "0"), t, d]).map(([n, t, d]) => (
-            <div key={t} className="rounded-[2rem] bg-white p-10 transition hover:-translate-y-1 hover:shadow-xl">
+            <div key={t} className="reveal lift rounded-[2rem] bg-white p-10">
               <p className="text-sm font-bold text-gold">{n}</p>
               <h3 className="mt-6 text-2xl font-bold text-navy">{t}</h3>
               <p className="mt-3 leading-7 text-navy/60">{d}</p>
@@ -176,14 +212,14 @@ export default async function Home() {
         </div>
 
         {/* 엠블럼과 핵심 비전 (교회로고 페이지와 같은 모양) */}
-        <div className="mx-auto mt-16 max-w-6xl rounded-[2rem] bg-white p-10 md:p-14">
+        <div className="reveal mx-auto mt-16 max-w-6xl rounded-[2rem] bg-white p-10 md:p-14">
           <h3 className="mb-12 text-center text-3xl font-extrabold tracking-tight text-[#0b8fc0] md:text-4xl">{LOGO.lead}</h3>
           <div className="grid items-center gap-12 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:gap-16">
             <div className="relative mx-auto grid aspect-square w-full max-w-sm place-items-center">
               <span className="absolute inset-4 rounded-full bg-[radial-gradient(circle,rgba(2,157,202,.14)_0%,rgba(158,199,73,.12)_45%,transparent_70%)]" />
               <span className="absolute inset-0 rounded-full border border-navy/5" />
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={LOGO.images![0]} alt="다산교회 로고" className="relative max-h-80 w-auto drop-shadow-[0_18px_30px_rgba(22,56,79,.15)]" />
+              <img src={LOGO.images![0]} alt="다산교회 로고" className="float relative max-h-80 w-auto drop-shadow-[0_18px_30px_rgba(22,56,79,.15)]" />
             </div>
             <ol>
               {LOGO.info!.map(([k, v], i) => (
@@ -265,7 +301,7 @@ export default async function Home() {
             {news.map((n) => (
               <li key={n.href ?? n.id}>
                 {/* 마우스를 올리면 아래로 내용이 펼쳐짐 */}
-                <a href={n.href ?? `/news/${n.id}`} className="group block rounded-2xl bg-white px-6 py-5 transition hover:shadow-md">
+                <a href={n.href ?? `/news/${n.id}`} className="lift group block rounded-2xl bg-white px-6 py-5">
                   <span className="flex items-center gap-5">
                     <span className="rounded-full bg-cream px-3 py-1 text-xs font-semibold text-gold">{n.tag}</span>
                     <span className="flex-1 font-semibold text-navy">{n.title}</span>
@@ -403,6 +439,8 @@ export default async function Home() {
         <p className="mt-10 text-center text-sm text-white/50">중보기도모임 · 화요일 저녁 8:00</p>
       </section>
 
+      <Reveal />
+
       {/* CTA + 오시는 길 */}
       <section className="px-5 pb-28">
         <div
@@ -416,7 +454,9 @@ export default async function Home() {
               다산교회와 성도들은 새가족분들을 언제나 환영합니다. 등록하셔서 함께 아름다운 믿음의 공동체를 이루어갑시다.
             </p>
             <div className="mt-6">
-              <Pill href="/newcomer">새가족 등록하기</Pill>
+              <span className="pulse-ring inline-block">
+                <Pill href="/newcomer">새가족 등록하기</Pill>
+              </span>
             </div>
           </div>
         </div>
