@@ -95,7 +95,7 @@ export async function getHomeData() {
   "use cache";
   cacheLife("minutes");
 
-  const [w, s, n, p] = await Promise.all([
+  const [w, s, n, p, b] = await Promise.all([
     supabase.from("worships").select("id,name,time,place").order("sort_order"),
     supabase.from("sermons").select("id,title,verse,video_url,preached_at").order("preached_at", { ascending: false }).limit(3),
     supabase.from("news").select("id,tag,title,created_at").order("created_at", { ascending: false }).limit(5),
@@ -103,12 +103,14 @@ export async function getHomeData() {
     supabase
       .from("posts")
       .select("id,category,title,created_at")
-      .not("category", "in", "(주보,다산칼럼,초청강의,특별행사,찬양대,찬양팀,중보기도)")
+      .not("category", "in", "(주보,다산칼럼,초청강의,특별행사,찬양대,찬양팀,중보기도,금요기도회)")
       .order("created_at", { ascending: false })
       .limit(5),
+    // 이번 주 주보 (가장 최근 주보 글 1개)
+    supabase.from("posts").select("id,title,content,created_at").eq("category", "주보").order("created_at", { ascending: false }).limit(1).maybeSingle(),
   ]);
 
-  for (const r of [w, s, n, p]) if (r.error) console.error("[supabase]", r.error.message);
+  for (const r of [w, s, n, p, b]) if (r.error) console.error("[supabase]", r.error.message);
 
   return {
     worships: (w.data ?? []) as Worship[],
@@ -119,6 +121,17 @@ export async function getHomeData() {
     ]
       .sort((a, b) => b.created_at.localeCompare(a.created_at))
       .slice(0, 5),
+    bulletin: b.data
+      ? {
+          id: b.data.id as number,
+          title: b.data.title as string,
+          date: (b.data.created_at as string).slice(0, 10),
+          images: ((b.data.content as string | null) ?? "")
+            .split("\n")
+            .map((l) => l.replace("[이미지] ", "").trim())
+            .filter((l) => /^https?:\/\/\S+\.(jpe?g|png|webp)$/i.test(l)),
+        }
+      : null,
   };
 }
 

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getBoardVideos, getChannelVideos, getHomeData, getSiteTexts, getVideos, getWeeklyMemory, youtubeId, YOUTUBE_CHANNEL_URL } from "@/lib/queries";
 import { type CoverVideo } from "./components/VideoCoverflow";
 import VideoTabs from "./components/VideoTabs";
@@ -47,7 +48,7 @@ const nextGen = [
 ];
 
 export default async function Home() {
-  const [{ worships, news, sermons }, channel, autoMemory, dbVideos, boardVideos] = await Promise.all([
+  const [{ worships, news, sermons, bulletin }, channel, autoMemory, dbVideos, boardVideos] = await Promise.all([
     getHomeData(),
     getChannelVideos(),
     getWeeklyMemory(),
@@ -335,7 +336,28 @@ export default async function Home() {
       <section id="news" className="scroll-mt-20 px-5 py-28">
         <Heading title="교회 소식" desc="다산교회의 새로운 이야기" />
         <div className="mx-auto max-w-4xl">
-          {news.length === 0 && <Empty text="등록된 소식이 없습니다." />}
+          {/* 이번 주 주보: 가장 최근 주보 이미지만 */}
+          {bulletin && bulletin.images.length > 0 && (
+            <div className="mb-10">
+              <div className="mb-4 flex items-end justify-between">
+                <p className="text-lg font-bold text-navy">
+                  이번 주 주보 <span className="ml-2 text-sm font-normal text-navy/40">{bulletin.date.replaceAll("-", ".")}</span>
+                </p>
+                <Link href="/info/bulletin" className="text-sm font-semibold text-gold hover:underline">
+                  지난 주보 보기 →
+                </Link>
+              </div>
+              <div className={`grid gap-4 ${bulletin.images.length > 1 ? "md:grid-cols-2" : ""}`}>
+                {bulletin.images.map((src, i) => (
+                  <a key={src} href={src} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-2xl bg-white shadow-sm transition hover:shadow-lg">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={src} alt={`이번 주 주보 ${i + 1}면`} loading="lazy" className="w-full" />
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
+          {news.length === 0 && !bulletin?.images.length && <Empty text="등록된 소식이 없습니다." />}
           <ul className="space-y-3">
             {news.map((n) => (
               <li key={n.href ?? n.id}>
