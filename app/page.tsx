@@ -47,6 +47,14 @@ const nextGen = [
   { t: "청년부", time: "주일 오후 1:40", motto: "내가 여기 있나이다 나를 보내소서", tone: "176,214,132", img: IMG.youth },
 ];
 
+/** 소식 미리보기: 이미지·영상 줄은 빼고 글만 */
+const preview = (c?: string | null) =>
+  (c ?? "")
+    .split("\n")
+    .filter((l) => !/^\[(이미지|영상)\]/.test(l.trim()))
+    .join("\n")
+    .trim();
+
 export default async function Home() {
   const [{ worships, news, sermons, bulletin }, albums, channel, autoMemory, dbVideos, boardVideos] = await Promise.all([
     getHomeData(),
@@ -265,10 +273,22 @@ export default async function Home() {
           <ul className="space-y-3">
             {news.map((n) => (
               <li key={n.href ?? n.id}>
-                <a href={n.href ?? `/news/${n.id}`} className="flex items-center gap-5 rounded-2xl bg-white px-6 py-5 transition hover:shadow-md">
-                  <span className="rounded-full bg-cream px-3 py-1 text-xs font-semibold text-gold">{n.tag}</span>
-                  <span className="flex-1 font-semibold text-navy">{n.title}</span>
-                  <span className="text-sm text-navy/40">{fmt(n.created_at, false)}</span>
+                {/* 마우스를 올리면 아래로 내용이 펼쳐짐 */}
+                <a href={n.href ?? `/news/${n.id}`} className="group block rounded-2xl bg-white px-6 py-5 transition hover:shadow-md">
+                  <span className="flex items-center gap-5">
+                    <span className="rounded-full bg-cream px-3 py-1 text-xs font-semibold text-gold">{n.tag}</span>
+                    <span className="flex-1 font-semibold text-navy">{n.title}</span>
+                    <span className="text-sm text-navy/40">{fmt(n.created_at, false)}</span>
+                  </span>
+                  {preview(n.content) && (
+                    <span className="grid grid-rows-[0fr] transition-[grid-template-rows] duration-500 group-hover:grid-rows-[1fr] group-focus:grid-rows-[1fr]">
+                      <span className="overflow-hidden">
+                        <span className="mt-4 block max-h-96 overflow-hidden whitespace-pre-line border-t border-navy/10 pt-4 text-[15px] leading-7 text-navy/70">
+                          {preview(n.content)}
+                        </span>
+                      </span>
+                    </span>
+                  )}
                 </a>
               </li>
             ))}

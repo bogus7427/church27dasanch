@@ -3,7 +3,7 @@ import { supabase } from "./supabase";
 
 export type Worship = { id: number; name: string; time: string; place: string | null };
 export type Sermon = { id: number; title: string; verse: string | null; video_url: string | null; preached_at: string };
-export type News = { id: number; tag: string; title: string; created_at: string; href?: string };
+export type News = { id: number; tag: string; title: string; created_at: string; href?: string; content?: string | null };
 
 export type Photo = {
   id: number;
@@ -98,11 +98,11 @@ export async function getHomeData() {
   const [w, s, n, p, b] = await Promise.all([
     supabase.from("worships").select("id,name,time,place").order("sort_order"),
     supabase.from("sermons").select("id,title,verse,video_url,preached_at").order("preached_at", { ascending: false }).limit(3),
-    supabase.from("news").select("id,tag,title,created_at").order("created_at", { ascending: false }).limit(5),
+    supabase.from("news").select("id,tag,title,content,created_at").order("created_at", { ascending: false }).limit(5),
     // 게시판 글(공지·교우소식 등)도 교회 소식에 함께 — 주보·영상·칼럼·기도 게시판은 각 메뉴에서
     supabase
       .from("posts")
-      .select("id,category,title,created_at")
+      .select("id,category,title,content,created_at")
       .not("category", "in", "(주보,다산칼럼,초청강의,특별행사,찬양대,찬양팀,중보기도,금요기도회)")
       .order("created_at", { ascending: false })
       .limit(5),
@@ -117,7 +117,7 @@ export async function getHomeData() {
     sermons: (s.data ?? []) as Sermon[],
     news: [
       ...((n.data ?? []) as News[]).map((x) => ({ ...x, href: `/news/${x.id}` })),
-      ...(p.data ?? []).map((x) => ({ id: x.id, tag: x.category, title: x.title, created_at: x.created_at, href: `/board/${x.id}` }) as News),
+      ...(p.data ?? []).map((x) => ({ id: x.id, tag: x.category, title: x.title, created_at: x.created_at, content: x.content, href: `/board/${x.id}` }) as News),
     ]
       .sort((a, b) => b.created_at.localeCompare(a.created_at))
       .slice(0, 5),
