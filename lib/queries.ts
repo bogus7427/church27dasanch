@@ -213,3 +213,25 @@ export async function getDeptPhotos(): Promise<Record<string, string>> {
   const entries = await Promise.all(Object.keys(DEPT_MATCH).map(async (d) => [d, (await getDeptAlbum(d))[0]] as const));
   return Object.fromEntries(entries.filter(([, u]) => u));
 }
+
+/** 메인 화면 다산앨범: 최근 행사(사진 제목)마다 대표 사진 1장씩, 최신 n개 */
+export async function getLatestAlbums(n = 8) {
+  "use cache";
+  cacheLife("hours");
+  const { data, error } = await supabase
+    .from("photos")
+    .select("id,title,image_url,taken_at")
+    .order("taken_at", { ascending: false })
+    .order("id", { ascending: true })
+    .limit(300);
+  if (error) console.error("[supabase]", error.message);
+  const seen = new Set<string>();
+  const out: { id: number; title: string; image_url: string; taken_at: string }[] = [];
+  for (const p of data ?? []) {
+    if (!p.image_url || seen.has(p.title)) continue;
+    seen.add(p.title);
+    out.push(p as (typeof out)[number]);
+    if (out.length >= n) break;
+  }
+  return out;
+}

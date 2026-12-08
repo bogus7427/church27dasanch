@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getBoardVideos, getChannelVideos, getHomeData, getSiteTexts, getVideos, getWeeklyMemory, youtubeId, YOUTUBE_CHANNEL_URL } from "@/lib/queries";
+import { getBoardVideos, getChannelVideos, getHomeData, getLatestAlbums, getSiteTexts, getVideos, getWeeklyMemory, youtubeId, YOUTUBE_CHANNEL_URL } from "@/lib/queries";
 import { type CoverVideo } from "./components/VideoCoverflow";
 import VideoTabs from "./components/VideoTabs";
 import { IMG } from "@/lib/images";
@@ -48,8 +48,9 @@ const nextGen = [
 ];
 
 export default async function Home() {
-  const [{ worships, news, sermons, bulletin }, channel, autoMemory, dbVideos, boardVideos] = await Promise.all([
+  const [{ worships, news, sermons, bulletin }, albums, channel, autoMemory, dbVideos, boardVideos] = await Promise.all([
     getHomeData(),
+    getLatestAlbums(),
     getChannelVideos(),
     getWeeklyMemory(),
     getVideos(),
@@ -378,6 +379,39 @@ export default async function Home() {
           )}
         </div>
       </section>
+
+      {/* 다산앨범: 최근 행사 사진 */}
+      {albums.length > 0 && (
+        <section id="album" className="scroll-mt-20 px-5 pb-28">
+          <Heading title="다산앨범" desc="함께한 은혜의 순간들" />
+          <div className="mx-auto grid max-w-6xl grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
+            {albums.map((a, i) => (
+              <Link
+                key={a.id}
+                href="/album"
+                className={`group relative block overflow-hidden rounded-2xl bg-navy/10 ${i === 0 ? "col-span-2 row-span-2" : ""}`}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={a.image_url}
+                  alt={a.title}
+                  loading="lazy"
+                  className="aspect-[4/3] h-full w-full object-cover transition duration-700 group-hover:scale-105"
+                />
+                <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent px-4 pb-3 pt-10 text-white">
+                  <span className={`block truncate font-bold ${i === 0 ? "text-lg md:text-2xl" : "text-sm"}`}>{a.title}</span>
+                  <span className="block text-xs text-white/70">{a.taken_at?.slice(0, 10).replaceAll("-", ".")}</span>
+                </span>
+              </Link>
+            ))}
+          </div>
+          <div className="mt-10 text-center">
+            <Pill href="/album" dark>
+              앨범 전체 보기
+            </Pill>
+          </div>
+        </section>
+      )}
 
       {/* CTA + 오시는 길 */}
       <section className="px-5 pb-28">
