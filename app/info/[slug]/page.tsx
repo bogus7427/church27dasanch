@@ -30,7 +30,9 @@ export default async function InfoPage({ params }: { params: Promise<{ slug: str
   const { page } = f;
   const DEPT: Record<string, string> = { kinder: "유치부", children: "유초등부", teens: "중고등부", youth: "청년부" };
   const album = DEPT[slug] ? await getDeptAlbum(DEPT[slug]) : [];
-  const images = album.length ? album : page.images; // 다음세대: 다산앨범 최신 사진 (3개월마다 갱신)
+  const albumImages = album.length ? album : page.images; // 다음세대: 다산앨범 최신 사진 (3개월마다 갱신)
+  // 유초등부 대표 사진은 아이들만 나온 고화질 사진으로 고정
+  const images = slug === "children" && albumImages ? ["/hq/children.jpg", ...albumImages] : albumImages;
   const empty = !page.body && !page.info && !page.groups && !page.history && !page.video && !page.people && !page.places;
 
   return (
