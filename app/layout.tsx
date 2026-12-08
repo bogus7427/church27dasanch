@@ -5,6 +5,8 @@ import "./globals.css";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 import HomeButton from "./components/HomeButton";
+import QuickMenu from "./components/QuickMenu";
+import { YOUTUBE_CHANNEL_URL } from "@/lib/queries";
 
 // 구글 폰트 (모두 SIL Open Font License - 무료, 상업적 사용 가능)
 const display = Black_Han_Sans({ variable: "--font-display-kr", weight: "400", subsets: ["latin"], display: "swap" }); // 굵은 제목
@@ -25,6 +27,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Header />
         <main className="flex-1">{children}</main>
         <Footer />
+        <QuickMenu youtube={YOUTUBE_CHANNEL_URL} />
         <Suspense fallback={null}>
           <HomeButton />
         </Suspense>
