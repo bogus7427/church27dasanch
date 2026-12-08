@@ -232,7 +232,7 @@ export const SECTIONS: Section[] = [
             ],
           },
         ],
-        images: ["/info/mission-1.jpg", "/info/mission-2.jpg", "/info/mission-3.jpg"],
+        images: ["/info/mission-1.jpg"],
       },
       {
         slug: "agency",
