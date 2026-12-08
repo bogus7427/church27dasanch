@@ -5,8 +5,10 @@ import VideoTabs from "./components/VideoTabs";
 import { IMG } from "@/lib/images";
 import { WEEKLY } from "@/lib/weekly";
 import { pickRows, pickText, type TextKey } from "@/lib/siteTexts";
-import Image from "next/image";
 import TypingText from "./components/TypingText";
+import { findPage } from "@/lib/sitePages";
+
+const LOGO = findPage("logo")!.page; // 교회소개 > 교회로고 와 같은 내용
 
 const fmt = (d: string, full = true) => {
   const [y, m, day] = d.slice(0, 10).split("-");
@@ -172,48 +174,31 @@ export default async function Home() {
           ))}
         </div>
 
-        {/* 엠블럼과 핵심 비전 */}
-        <div className="mx-auto mt-16 grid max-w-6xl items-center gap-10 rounded-[2rem] bg-white p-10 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:gap-16 md:p-14">
-          <Image src="/dasan-emblem.png" alt="다산교회 엠블럼" width={220} height={251} className="mx-auto h-auto w-40 md:w-56" />
-          <div>
-            <p className="text-sm font-bold tracking-[0.3em] text-gold">EMBLEM</p>
-            <h3 className="mt-3 text-3xl font-extrabold tracking-tight text-navy">다산교회의 핵심 비전</h3>
-            <ul className="mt-8 grid gap-3">
-              {(
-                [
-                  ["복음 중심의 예배공동체", "십자가 모양", <path key="c" d="M12 3v18M6 9h12" />],
-                  [
-                    "말씀 중심의 훈련공동체",
-                    "성경책 펼친 모양",
-                    <path key="b" d="M12 6c-2-1.5-5-2-8-1.5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13c-3-.5-6 0-8 1.5zM12 6v13" />,
-                  ],
-                  [
-                    "기도 중심의 능력공동체",
-                    "날개 모양",
-                    <path key="w" d="M12 18C9 12 5 10 2 10c2 3 4 6 10 8zm0 0c3-6 7-8 10-8-2 3-4 6-10 8zM12 18c-2-5-3-8-6-11M12 18c2-5 3-8 6-11" />,
-                  ],
-                  ["사랑 중심의 교제공동체", "원 모양", <circle key="o" cx="12" cy="12" r="8" />],
-                  [
-                    "소통 중심의 선교공동체",
-                    "지구 모양",
-                    <g key="g">
-                      <circle cx="12" cy="12" r="9" />
-                      <path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" />
-                    </g>,
-                  ],
-                ] as const
-              ).map(([t, s, icon], i) => (
-                <li key={t} className="flex items-center gap-3 border-b border-navy/10 pb-3">
-                  <span className="text-sm font-bold text-gold">{i + 1}</span>
-                  <span className="font-semibold text-navy">{t}</span>
-                  <span title={s} className="ml-auto grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#e7f3f8] text-[#0b8fc0]">
-                    <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" role="img" aria-label={s}>
-                      {icon}
-                    </svg>
+        {/* 엠블럼과 핵심 비전 (교회로고 페이지와 같은 모양) */}
+        <div className="mx-auto mt-16 max-w-6xl rounded-[2rem] bg-white p-10 md:p-14">
+          <h3 className="mb-12 text-center text-3xl font-extrabold tracking-tight text-[#0b8fc0] md:text-4xl">{LOGO.lead}</h3>
+          <div className="grid items-center gap-12 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:gap-16">
+            <div className="relative mx-auto grid aspect-square w-full max-w-sm place-items-center">
+              <span className="absolute inset-4 rounded-full bg-[radial-gradient(circle,rgba(2,157,202,.14)_0%,rgba(158,199,73,.12)_45%,transparent_70%)]" />
+              <span className="absolute inset-0 rounded-full border border-navy/5" />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={LOGO.images![0]} alt="다산교회 로고" className="relative max-h-80 w-auto drop-shadow-[0_18px_30px_rgba(22,56,79,.15)]" />
+            </div>
+            <ol>
+              {LOGO.info!.map(([k, v], i) => (
+                <li key={k} className="group flex items-center gap-6 border-b border-navy/10 py-5 first:pt-0 last:border-0">
+                  <span className="w-12 shrink-0 bg-gradient-to-br from-[#029dca] to-[#9ec749] bg-clip-text text-4xl font-extrabold leading-none text-transparent">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-xs font-semibold tracking-[0.2em] text-navy/40">{k}</span>
+                    <span className="mt-1 block text-xl font-bold tracking-tight text-navy transition group-hover:translate-x-1">
+                      {v.replace(/^\d+\.\s*/, "")}
+                    </span>
                   </span>
                 </li>
               ))}
-            </ul>
+            </ol>
           </div>
         </div>
 
