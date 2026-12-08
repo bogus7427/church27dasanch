@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { getChannelVideos, getVideos, youtubeId, YOUTUBE_CHANNEL_URL } from "@/lib/queries";
 import { classify } from "@/lib/classifyVideo";
 import SectionNav, { PageTitle } from "@/app/components/SectionNav";
-import VideoBoard, { type BoardVideo } from "./VideoBoard";
+import { type BoardVideo } from "./VideoBoard";
+import VideoTabs from "./VideoTabs";
 
 export const metadata: Metadata = { title: "주일설교 | 다산교회" };
 
@@ -16,8 +17,12 @@ export default async function VideoPage() {
     .map((v) => ({ yt: youtubeId(v.video_url) ?? "", title: v.title, date: v.preached_at, verse: v.verse }))
     .filter((v) => v.yt && !seen.has(v.yt) && !!seen.add(v.yt))
     .sort((a, b) => b.date.localeCompare(a.date))
-    .slice(0, 20) // 최신 20개만 (이전 영상은 유튜브 채널)
     .map((v) => ({ ...v, date: fmt(v.date) }));
+  // 주일 오전 / 금요기도회 따로, 각각 최신 20개만 (이전 영상은 유튜브 채널)
+  const groups = [
+    { label: "주일 오전", videos: videos.filter((v) => !/금요/.test(v.title)).slice(0, 20) },
+    { label: "금요기도회", videos: videos.filter((v) => /금요/.test(v.title)).slice(0, 20) },
+  ];
 
   return (
     <>
@@ -27,10 +32,10 @@ export default async function VideoPage() {
         <PageTitle slug="sermon" />
       </div>
 
-      <VideoBoard videos={videos} channelUrl={YOUTUBE_CHANNEL_URL} />
+      <VideoTabs groups={groups} channelUrl={YOUTUBE_CHANNEL_URL} />
 
       <p className="mx-auto mb-20 max-w-3xl rounded-2xl bg-[#f1f7f8] px-6 py-5 text-center font-light text-[#16384f]/70">
-        이곳에는 최신 영상을 최대 20개까지만 자동으로 올립니다.
+        이곳에는 주일 오전·금요기도회 최신 영상을 각각 최대 20개까지만 자동으로 올립니다.
         <br />
         이전 영상은{" "}
         <a href={YOUTUBE_CHANNEL_URL} target="_blank" rel="noreferrer" className="font-bold text-[#16384f] underline">
