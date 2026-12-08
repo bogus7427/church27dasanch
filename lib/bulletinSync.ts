@@ -9,6 +9,107 @@ type Out = { status?: number; [k: string]: unknown };
  * 이미 그 날짜 설교·암송말씀이 있으면 아무것도 안 함. 필요한 환경변수: GEMINI_API_KEY
  */
 export async function syncBulletin(): Promise<Out> {
+  const news = await syncBulletinNews().catch((e) => ({ error: String(e) }));
+  return { ...(await syncSermon()), news };
+}
+
+type Img = { inline_data: { mime_type: string; data: string } };
+
+/** 주보 글 본문의 이미지 주소들 → Gemini 에 넘길 base64 */
+async function loadImages(content: string | null): Promise<Img[]> {
+  const urls = (content ?? "")
+    .split("\n")
+    .map((l) => l.replace("[이미지] ", "").trim())
+    .filter((l) => /^https?:\/\/\S+\.(jpe?g|png)$/i.test(l))
+    .slice(0, 4);
+  return Promise.all(
+    urls.map(async (u) => {
+      const r = await fetch(u);
+      return {
+        inline_data: {
+          mime_type: r.headers.get("content-type") ?? "image/jpeg",
+          data: Buffer.from(await r.arrayBuffer()).toString("base64"),
+        },
+      };
+    }),
+  );
+}
+
+/** Gemini 에 주보 이미지 + 질문 → JSON */
+async function askGemini<T>(key: string, prompt: string, images: Img[]): Promise<T> {
+  const res = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${key}`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }, ...images] }],
+        generationConfig: { responseMimeType: "application/json", temperature: 0 },
+      }),
+    },
+  );
+  if (!res.ok) throw new Error(`Gemini ${res.status}: ${await res.text()}`);
+  const out = await res.json();
+  return JSON.parse(out.candidates?.[0]?.content?.parts?.[0]?.text ?? "{}") as T;
+}
+
+/**
+ * 최신 주보의 "교회소식" 항목들을 news 표(분류 "주보소식")에 자동 등록 → 홈 화면 '교회 소식'에 표시.
+ * 그 주보 날짜로 이미 등록된 주보소식이 있으면 건너뜀.
+ */
+export async function syncBulletinNews(): Promise<Out> {
+  const key = process.env.GEMINI_API_KEY;
+  if (!key) return { error: "GEMINI_API_KEY 가 없습니다." };
+  const db = getSupabaseAdmin();
+  const { data: post } = await db
+    .from("posts")
+    .select("content,created_at")
+    .eq("category", "주보")
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (!post) return { ok: true, msg: "주보 없음" };
+
+  const date = post.created_at.slice(0, 10);
+  const { count } = await db
+    .from("news")
+    .select("id", { count: "exact", head: true })
+    .eq("tag", "주보소식")
+    .gte("created_at", `${date}T00:00:00`)
+    .lte("created_at", `${date}T23:59:59.999`);
+  if (count) return { ok: true, msg: `${date} 주보소식 이미 있음` };
+
+  const images = await loadImages(post.content);
+  if (!images.length) return { ok: true, msg: "주보 이미지 없음" };
+
+  const { items = [] } = await askGemini<{ items?: { title?: string; content?: string }[] }>(
+    key,
+    "이것은 한국 교회 주보입니다. 주보의 '교회소식'(광고·알림) 부분에 있는 소식들을 순서대로 모두 찾아 JSON 으로만 답하세요: " +
+      '{"items": [{"title": 소식 제목(짧게, 번호·기호 없이), "content": 소식 내용 전체(주보에 적힌 그대로, 줄바꿈 유지)}]}. ' +
+      "예배 순서, 설교, 헌금자 명단, 봉사자 명단, 성경 암송, 기도 제목, 교우동정(입원·출산·장례 등 개인 소식), 새가족 명단은 넣지 마세요. 교회소식이 없으면 items 는 빈 배열.",
+    images,
+  );
+  // 한 주보 = 소식 글 1개 (홈 화면 목록이 넘치지 않게), 본문에 항목들을 번호로
+  const list = items.filter((i) => i.title?.trim());
+  const [, m, d] = date.split("-").map(Number);
+  const rows = list.length
+    ? [
+        {
+          tag: "주보소식",
+          title: `${m}월 ${d}일 교회소식`,
+          content: list.map((i, n) => `${n + 1}. ${i.title!.trim()}\n${i.content?.trim() ?? ""}`.trim()).join("\n\n"),
+          created_at: `${date}T12:00:00+09:00`,
+        },
+      ]
+    : [];
+  if (!rows.length) return { ok: true, msg: "교회소식 없음" };
+  const { error } = await db.from("news").insert(rows);
+  if (error) return { error: error.message };
+  revalidatePath("/");
+  return { ok: true, date, added: list.length };
+}
+
+async function syncSermon(): Promise<Out> {
   const key = process.env.GEMINI_API_KEY;
   if (!key) return { error: "GEMINI_API_KEY 가 없습니다.", status: 500 };
 
