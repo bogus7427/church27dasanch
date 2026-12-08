@@ -100,7 +100,7 @@ export default async function Home() {
             <span className="mt-2 block text-lg">{pickText(saved, "home_verse_ref")}</span>
           </p>
           <div className="mt-10 flex flex-wrap justify-center gap-3">
-            <Pill href="#worship" dark>
+            <Pill href="/info/worship" dark>
               예배 시간 보기
             </Pill>
             <Pill href="#newcomer">처음 오셨나요?</Pill>
@@ -131,7 +131,7 @@ export default async function Home() {
               </div>
               <span className="absolute right-6 top-6 grid h-10 w-10 place-items-center rounded-full bg-white/15 text-lg backdrop-blur transition duration-500 group-hover:rotate-[-45deg] group-hover:bg-white group-hover:text-navy">→</span>
             </a>
-            <a href="#worship" className="hero-card group relative flex aspect-[4/3] flex-col md:aspect-[16/9] justify-end overflow-hidden rounded-[2rem] bg-olive p-7 text-left text-white" style={{ animationDelay: "0.4s" }}>
+            <a href="/info/worship" className="hero-card group relative flex aspect-[4/3] flex-col md:aspect-[16/9] justify-end overflow-hidden rounded-[2rem] bg-olive p-7 text-left text-white" style={{ animationDelay: "0.4s" }}>
               <div className="hero-zoom absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url(${IMG.cross})`, animationDelay: "-12s" }} />
               <div className="absolute inset-0 bg-gradient-to-t from-[rgba(63,165,138,.95)] to-[rgba(63,165,138,.3)]" />
               <div className="hero-text relative">
@@ -215,27 +215,6 @@ export default async function Home() {
           <p className="whitespace-pre-line text-lg leading-9 text-navy/80 md:text-xl">{text("home_greeting")}</p>
           <p className="mt-6 font-semibold text-navy">{text("home_greeting_name")}</p>
           </div>
-        </div>
-      </section>
-
-      {/* Worship */}
-      <section id="worship" className="scroll-mt-20 bg-white/55 px-5 py-28 backdrop-blur-sm">
-        <Heading title="예배 안내" desc="언제든 편하게 오세요. 자리가 준비되어 있습니다." />
-        <div className="mx-auto max-w-xl">
-          {worships.length === 0 && <Empty text="등록된 예배 정보가 없습니다." />}
-          <ul className="divide-y divide-navy/10">
-            {worships.map((w) => (
-              // 예배이름 | 장소 | 시간 을 고정 폭 칸으로 나눠 앞글자를 세로로 맞춤
-              <li
-                key={w.id}
-                className="grid grid-cols-[1fr_auto] items-baseline gap-x-4 gap-y-1 py-4 sm:grid-cols-[1fr_5.5rem_8rem]"
-              >
-                <span className="text-xl font-bold text-navy">{w.name}</span>
-                <span className="order-3 text-sm text-navy/40 sm:order-none">{w.place}</span>
-                <span className="text-right text-xl font-extrabold text-gold">{w.time}</span>
-              </li>
-            ))}
-          </ul>
         </div>
       </section>
 
