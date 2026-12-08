@@ -15,19 +15,6 @@ type TableCfg = { table: string; label: string; order: { col: string; asc: boole
 
 const TABLES: TableCfg[] = [
   {
-    table: "newcomers",
-    label: "새가족",
-    order: { col: "created_at", asc: false },
-    fields: [
-      { key: "name", label: "이름", type: "text", required: true, list: true },
-      { key: "gender", label: "성별 (남/여)", type: "text", list: true },
-      { key: "phone", label: "전화번호", type: "text", list: true },
-      { key: "address", label: "주소", type: "text", list: true },
-      { key: "memo", label: "관리자 메모", type: "textarea", list: true },
-      { key: "created_at", label: "신청일", type: "date", list: true },
-    ],
-  },
-  {
     table: "posts",
     label: "게시판",
     order: { col: "created_at", asc: false },
@@ -96,7 +83,7 @@ const input = "w-full rounded-lg border border-navy/15 bg-white px-3 py-2.5 text
 
 export default function AdminPage() {
   const { user, isAdmin, loading } = useProfile();
-  const [tab, setTab] = useState<Tab>("newcomers");
+  const [tab, setTab] = useState<Tab>("posts");
 
   if (loading) return <p className="py-40 text-center text-navy/40">불러오는 중…</p>;
   if (!user || !isAdmin)
