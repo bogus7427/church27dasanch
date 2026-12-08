@@ -173,7 +173,7 @@ export const SECTIONS: Section[] = [
         info: [
           ["예배", `${sunday9} · 교육관 1층`],
           ["지도", "이경식 목사"],
-          ["부장", "이상유"],
+          ["부장", "이상유 집사"],
         ],
         images: ["/info/teens-2.png", "/info/teens-3.jpg", "/info/teens-4.jpg", "/info/teens-5.jpg"],
       },
