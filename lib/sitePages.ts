@@ -145,7 +145,7 @@ export const SECTIONS: Section[] = [
         ],
         info: [
           ["예배", `${sunday9} · 유치부실`],
-          ["부장", "이경희"],
+          ["부장", "이경희 권사"],
         ],
         images: [...Array.from({ length: 5 }, (_, i) => `/info/kinder-${i + 1}.jpg`), "/info/kinder-6.png", "/info/kinder-7.png"],
       },
@@ -158,7 +158,7 @@ export const SECTIONS: Section[] = [
         info: [
           ["예배", `${sunday9} / 오후 1:30 · 유초등부실`],
           ["지도", "김미숙 전도사"],
-          ["부장", "이영희"],
+          ["부장", "이영희 집사"],
         ],
         images: ["/info/children-1.png", "/info/children-2.png"],
       },
@@ -191,7 +191,7 @@ export const SECTIONS: Section[] = [
         info: [
           ["예배", "주일 오후 1:40 · 교육관 1층"],
           ["지도", "박충진 목사"],
-          ["부장", "정문기"],
+          ["부장", "정문기 집사"],
         ],
         images: Array.from({ length: 5 }, (_, i) => `/info/youth-${i + 1}.jpg`),
       },
