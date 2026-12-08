@@ -283,7 +283,7 @@ export default async function Home() {
                   {preview(n.content) && (
                     <span className="grid grid-rows-[0fr] transition-[grid-template-rows] duration-500 group-hover:grid-rows-[1fr] group-focus:grid-rows-[1fr]">
                       <span className="overflow-hidden">
-                        <span className="mt-4 block max-h-96 overflow-hidden whitespace-pre-line border-t border-navy/10 pt-4 text-[15px] leading-7 text-navy/70">
+                        <span className="mt-4 block whitespace-pre-line border-t border-navy/10 pt-4 text-[15px] leading-7 text-navy/70">
                           {preview(n.content)}
                         </span>
                       </span>
