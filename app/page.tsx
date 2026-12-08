@@ -396,15 +396,15 @@ export default async function Home() {
       <section className="px-5 pb-28">
         <div
           id="newcomer"
-          className="relative mx-auto max-w-6xl scroll-mt-20 overflow-hidden rounded-[2.5rem] bg-gold bg-cover bg-center px-8 py-20 text-center text-white"
+          className="relative mx-auto max-w-4xl scroll-mt-20 overflow-hidden rounded-[2rem] bg-gold bg-cover bg-center px-8 py-12 text-center text-white"
           style={{ backgroundImage: `linear-gradient(rgba(2,140,185,.66), rgba(22,56,79,.8)), url(${IMG.congregation})` }}
         >
           <div className="relative">
-            <h2 className="text-5xl font-extrabold tracking-tight md:text-6xl">처음 오셨나요?</h2>
-            <p className="mx-auto mt-4 max-w-md text-lg text-white/85">
+            <h2 className="text-3xl font-extrabold tracking-tight md:text-4xl">처음 오셨나요?</h2>
+            <p className="mx-auto mt-3 max-w-md text-base text-white/85">
               다산교회와 성도들은 새가족분들을 언제나 환영합니다. 등록하셔서 함께 아름다운 믿음의 공동체를 이루어갑시다.
             </p>
-            <div className="mt-10">
+            <div className="mt-6">
               <Pill href="/newcomer">새가족 등록하기</Pill>
             </div>
           </div>
