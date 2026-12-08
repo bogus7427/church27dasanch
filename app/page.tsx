@@ -221,18 +221,18 @@ export default async function Home() {
       {/* Worship */}
       <section id="worship" className="scroll-mt-20 bg-white/55 px-5 py-28 backdrop-blur-sm">
         <Heading title="예배 안내" desc="언제든 편하게 오세요. 자리가 준비되어 있습니다." />
-        <div className="mx-auto max-w-4xl">
+        <div className="mx-auto max-w-xl">
           {worships.length === 0 && <Empty text="등록된 예배 정보가 없습니다." />}
           <ul className="divide-y divide-navy/10">
             {worships.map((w) => (
               // 예배이름 | 장소 | 시간 을 고정 폭 칸으로 나눠 앞글자를 세로로 맞춤
               <li
                 key={w.id}
-                className="grid grid-cols-[1fr_auto] items-baseline gap-x-4 gap-y-1 py-6 sm:grid-cols-[1fr_6rem_15rem]"
+                className="grid grid-cols-[1fr_auto] items-baseline gap-x-4 gap-y-1 py-4 sm:grid-cols-[1fr_5.5rem_8rem]"
               >
                 <span className="text-xl font-bold text-navy">{w.name}</span>
                 <span className="order-3 text-sm text-navy/40 sm:order-none">{w.place}</span>
-                <span className="text-2xl font-extrabold text-gold">{w.time}</span>
+                <span className="text-right text-xl font-extrabold text-gold">{w.time}</span>
               </li>
             ))}
           </ul>
