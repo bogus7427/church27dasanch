@@ -173,12 +173,12 @@ export default async function Home() {
         </div>
 
         {/* 엠블럼과 핵심 비전 */}
-        <div className="mx-auto mt-16 grid max-w-6xl items-center gap-10 rounded-[2rem] bg-white p-10 md:grid-cols-[220px_1fr] md:p-14">
-          <Image src="/dasan-emblem.png" alt="다산교회 엠블럼" width={220} height={251} className="mx-auto w-40 md:w-full" />
+        <div className="mx-auto mt-16 grid max-w-6xl items-center gap-10 rounded-[2rem] bg-white p-10 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:gap-16 md:p-14">
+          <Image src="/dasan-emblem.png" alt="다산교회 엠블럼" width={220} height={251} className="mx-auto h-auto w-40 md:w-56" />
           <div>
             <p className="text-sm font-bold tracking-[0.3em] text-gold">EMBLEM</p>
             <h3 className="mt-3 text-3xl font-extrabold tracking-tight text-navy">다산교회의 핵심 비전</h3>
-            <ul className="mt-8 grid gap-3 sm:grid-cols-2">
+            <ul className="mt-8 grid gap-3">
               {(
                 [
                   ["복음 중심의 예배공동체", "십자가 모양", <path key="c" d="M12 3v18M6 9h12" />],
