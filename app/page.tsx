@@ -375,18 +375,48 @@ export default async function Home() {
         <div className="mx-auto mt-24 max-w-5xl">
           <p className="text-center text-xs font-bold tracking-[0.4em] text-navy/40">HOW TO WATCH</p>
           <div className="mt-8 grid gap-4 md:grid-cols-3">
+            {/* 카드 전체를 누르면 해당 동작으로 이동 (어르신·초신자도 쉽게) */}
             {[
-              ["#7fd0ea", "01", "여기서 바로 보기", "위 카드에서 가운데 영상을 누르면 홈페이지 안에서 바로 재생됩니다."],
-              ["#c4e38f", "02", "채널 구독하기", "구독하면 새 설교와 생방송 알림을 가장 먼저 받을 수 있어요."],
-              ["#8fd5bf", "03", "알림 🔔 설정", "구독 후 종 모양을 ‘전체’로 바꾸면 주일 실시간 예배 알림이 옵니다."],
-            ].map(([bg, n, t, d]) => (
-              <div key={n} className="overflow-hidden rounded-2xl bg-white shadow-[0_20px_40px_-20px_rgba(22,56,79,0.25)]">
-                <div className="px-6 py-5" style={{ background: bg }}>
-                  <p className="text-2xl font-black tracking-tight text-black">{t}</p>
-                </div>
-                <p className="px-6 py-5 text-sm leading-6 text-navy/70">{d}</p>
-              </div>
-            ))}
+              {
+                bg: "#7fd0ea",
+                t: "홈페이지에서 바로 예배드리기",
+                d: "별도의 앱 설치나 로그인 없이, 위 화면의 재생(▶) 버튼만 누르면 지금 바로 말씀을 들으실 수 있습니다.",
+                href: "#sermon",
+                cta: "영상 보러 가기",
+              },
+              {
+                bg: "#c4e38f",
+                t: "다산교회 유튜브 구독하기",
+                d: "유튜브에서 ‘구독’을 눌러두시면 매주 업데이트되는 설교와 찬양 영상을 놓치지 않고 찾아보실 수 있어요.",
+                href: `${YOUTUBE_CHANNEL_URL}?sub_confirmation=1`,
+                cta: "지금 구독하기",
+              },
+              {
+                bg: "#8fd5bf",
+                t: "주일 실시간 예배 알림 받기",
+                d: "구독 버튼 옆 ‘종 모양(🔔)’을 눌러 ‘전체’로 설정하시면, 주일 예배 시작 시간에 맞춰 휴대폰으로 알림이 울립니다.",
+                href: YOUTUBE_CHANNEL_URL,
+                cta: "알림 설정하러 가기",
+              },
+            ].map(({ bg, t, d, href, cta }) => {
+              const external = href.startsWith("http");
+              return (
+                <a
+                  key={t}
+                  href={href}
+                  {...(external ? { target: "_blank", rel: "noreferrer" } : {})}
+                  className="lift group flex flex-col overflow-hidden rounded-2xl bg-white shadow-[0_20px_40px_-20px_rgba(22,56,79,0.25)]"
+                >
+                  <span className="block px-6 py-5" style={{ background: bg }}>
+                    <span className="block text-xl font-black leading-snug tracking-tight text-black">{t}</span>
+                  </span>
+                  <span className="block flex-1 px-6 pt-5 text-[15px] leading-7 text-navy/75">{d}</span>
+                  <span className="block px-6 pb-5 pt-3 text-sm font-bold text-navy">
+                    {cta} <span className="inline-block transition group-hover:translate-x-1">→</span>
+                  </span>
+                </a>
+              );
+            })}
           </div>
           <div className="mt-12 flex flex-wrap justify-center gap-3">
             <a
