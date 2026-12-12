@@ -298,7 +298,7 @@ export default async function Home() {
           )}
           {news.length === 0 && !bulletin?.images.length && <Empty text="등록된 소식이 없습니다." />}
           <ul className="space-y-3">
-            {news.map((n) => (
+            {news.slice(0, 1).map((n) => (
               <li key={n.href ?? n.id}>
                 {/* 마우스를 올리면 아래로 내용이 펼쳐짐 */}
                 <a href={n.href ?? `/news/${n.id}`} className="lift group block rounded-2xl bg-white px-6 py-5">
