@@ -3,12 +3,16 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-/** 모든 하위 페이지 오른쪽 아래에 고정된 "메인" 버튼. 새 창(팝업)이면 뒤의 메인 창으로 돌아가고 새 창은 닫음 */
+/** 메인 포함 모든 페이지 오른쪽 아래에 고정된 "메인" 버튼. 새 창(팝업)이면 뒤의 메인 창으로 돌아가고 새 창은 닫음 */
 export default function HomeButton() {
   const path = usePathname();
-  if (path === "/") return null;
-
   function goHome(e: React.MouseEvent) {
+    // 메인 화면에서는 맨 위로 올라감
+    if (path === "/") {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
     const opener = window.opener as Window | null;
     if (window.name === "dasanIntro" && opener && !opener.closed) {
       e.preventDefault();
