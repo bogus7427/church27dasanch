@@ -10,6 +10,7 @@ import { findPage } from "@/lib/sitePages";
 import { VISION_ICONS } from "./components/VisionIcons";
 import Reveal from "./components/Reveal";
 import CountUp from "./components/CountUp";
+import ExpandableNews from "./components/ExpandableNews";
 
 const LOGO = findPage("logo")!.page; // 교회소개 > 교회로고 와 같은 내용
 
@@ -51,14 +52,6 @@ const nextGen = [
   { t: "중고등부", time: "주일 오전 9:00 · 교육관 1층", motto: "좋은 열매를 맺는 바른생활 루틴이!", tone: "216,236,186", img: IMG.teens, slug: "teens" },
   { t: "청년부", time: "주일 오후 1:40", motto: "내가 여기 있나이다 나를 보내소서", tone: "176,214,132", img: IMG.youth, slug: "youth" },
 ];
-
-/** 소식 미리보기: 이미지·영상 줄은 빼고 글만 */
-const preview = (c?: string | null) =>
-  (c ?? "")
-    .split("\n")
-    .filter((l) => !/^\[(이미지|영상)\]/.test(l.trim()))
-    .join("\n")
-    .trim();
 
 export default async function Home() {
   const [{ worships, news, sermons, bulletin }, albums, channel, autoMemory, dbVideos, boardVideos] = await Promise.all([
@@ -300,23 +293,7 @@ export default async function Home() {
           <ul className="space-y-3">
             {news.slice(0, 1).map((n) => (
               <li key={n.href ?? n.id}>
-                {/* 마우스를 올리면 아래로 내용이 펼쳐짐 */}
-                <a href={n.href ?? `/news/${n.id}`} className="lift group block rounded-2xl bg-white px-6 py-5">
-                  <span className="flex items-center gap-5">
-                    <span className="rounded-full bg-cream px-3 py-1 text-xs font-semibold text-gold">{n.tag}</span>
-                    <span className="flex-1 font-semibold text-navy">{n.title}</span>
-                    <span className="text-sm text-navy/40">{fmt(n.created_at, false)}</span>
-                  </span>
-                  {preview(n.content) && (
-                    <span className="grid grid-rows-[0fr] transition-[grid-template-rows] duration-500 group-hover:grid-rows-[1fr]">
-                      <span className="overflow-hidden">
-                        <span className="mt-4 block whitespace-pre-line border-t border-navy/10 pt-4 text-[15px] leading-7 text-navy/70">
-                          {preview(n.content)}
-                        </span>
-                      </span>
-                    </span>
-                  )}
-                </a>
+                <ExpandableNews item={n} />
               </li>
             ))}
           </ul>

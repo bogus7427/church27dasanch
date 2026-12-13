@@ -118,9 +118,7 @@ export async function getHomeData() {
     news: [
       ...((n.data ?? []) as News[]).map((x) => ({
         ...x,
-        href: x.tag === "주보소식"
-          ? `/info/bulletin?date=${x.created_at.slice(0, 10)}`
-          : `/news/${x.id}`,
+        href: x.tag === "주보소식" ? undefined : `/news/${x.id}`,
       })),
       ...(p.data ?? []).map((x) => ({ id: x.id, tag: x.category, title: x.title, created_at: x.created_at, content: x.content, href: `/board/${x.id}` }) as News),
     ]
