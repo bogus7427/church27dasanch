@@ -22,13 +22,12 @@ export const HOME_TEXTS = [
 신앙의 부흥! | 말씀 · 기도 · 교제
 기업의 부흥! | 교회 · 생업 · 자녀`,
   },
-  { key: "home_events_title", label: "주요 행사 제목", multiline: false, default: "교회 설립 120주년 주요 행사" },
+  { key: "home_events_title", label: "주요 행사 제목", multiline: false, default: "" },
   {
     key: "home_events",
     label: "주요 행사 (한 줄에 하나: 날짜 | 행사 이름 | 설명) — 비우면 숨김",
     multiline: true,
-    default: `4월 10일 | 120주년 임직식 | 교회 설립 120주년을 기념하는 임직 감사예배
-2027년 | 부흥회 | 강사 유재명 목사`,
+    default: "",
   },
   {
     key: "home_meetings",
