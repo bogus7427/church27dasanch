@@ -1,4 +1,5 @@
 import { getDeptAlbum } from "@/lib/queries";
+import { Suspense } from "react";
 import SectionNav, { PageTitle } from "@/app/components/SectionNav";
 import { notFound } from "next/navigation";
 import { SECTIONS, findPage } from "@/lib/sitePages";
@@ -46,7 +47,9 @@ export default async function InfoPage({ params }: { params: Promise<{ slug: str
 
         <section className="leading-8 text-navy/80 md:text-[17px]">
           {BOARD_CATEGORY[slug] ? (
-            <Bulletin category={BOARD_CATEGORY[slug]} />
+            <Suspense fallback={<p className="py-16 text-center text-navy/40">불러오는 중…</p>}>
+              <Bulletin category={BOARD_CATEGORY[slug]} />
+            </Suspense>
           ) : ["kinder", "children", "teens", "youth"].includes(slug) ? (
             <NextGen page={images ? { ...page, images } : page} />
           ) : slug === "domestic" || slug === "overseas" || slug === "agency" ? (

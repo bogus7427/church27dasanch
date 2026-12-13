@@ -109,7 +109,7 @@ begin
   end loop;
 end $$;
 
--- 3) 댓글: 누구나 읽기, 로그인사용자·관리자만 쓰기, 본인 또는 관리자만 삭제 --
+-- 3) 댓글: 누구나 읽기, 로그인사용자·관리자만 쓰기, 본인 또는 관리자만 삭제 --ㅓ
 create table if not exists public.comments (
   id bigint generated always as identity primary key,
   target_type text not null check (target_type in ('news', 'sermon', 'video', 'photo')),

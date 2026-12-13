@@ -71,13 +71,14 @@ export async function syncBulletinNews(): Promise<Out> {
   if (!post) return { ok: true, msg: "주보 없음" };
 
   const date = post.created_at.slice(0, 10);
-  const { count } = await db
+  const { data: existing } = await db
     .from("news")
-    .select("id", { count: "exact", head: true })
+    .select("id")
     .eq("tag", "주보소식")
     .gte("created_at", `${date}T00:00:00`)
-    .lte("created_at", `${date}T23:59:59.999`);
-  if (count) return { ok: true, msg: `${date} 주보소식 이미 있음` };
+    .lte("created_at", `${date}T23:59:59.999`)
+    .limit(1)
+    .maybeSingle();
 
   const images = await loadImages(post.content);
   if (!images.length) return { ok: true, msg: "주보 이미지 없음" };
@@ -102,11 +103,24 @@ export async function syncBulletinNews(): Promise<Out> {
         },
       ]
     : [];
-  if (!rows.length) return { ok: true, msg: "교회소식 없음" };
-  const { error } = await db.from("news").insert(rows);
+  if (!rows.length) {
+    if (existing) {
+      const { error } = await db.from("news").delete().eq("id", existing.id);
+      if (error) return { error: error.message };
+      revalidatePath("/");
+      revalidatePath("/board");
+      return { ok: true, date, updated: 0 };
+    }
+    return { ok: true, msg: "교회소식 없음" };
+  }
+  const { error } = existing
+    ? await db.from("news").update(rows[0]).eq("id", existing.id)
+    : await db.from("news").insert(rows);
   if (error) return { error: error.message };
   revalidatePath("/");
-  return { ok: true, date, added: list.length };
+  revalidatePath("/board");
+  revalidatePath("/info/bulletin");
+  return { ok: true, date, [existing ? "updated" : "added"]: list.length };
 }
 
 async function syncSermon(): Promise<Out> {

@@ -24,7 +24,16 @@ export default function BoardPage() {
         .order("created_at", { ascending: false })
         .limit(200),
     ]).then(([n, b]) => {
-      const news: Post[] = (n.data ?? []).map((x) => ({ id: x.id, category: x.tag ?? "소식", title: x.title, author_name: null, created_at: x.created_at, href: `/news/${x.id}` }));
+      const news: Post[] = (n.data ?? []).map((x) => ({
+        id: x.id,
+        category: x.tag ?? "소식",
+        title: x.title,
+        author_name: null,
+        created_at: x.created_at,
+        href: x.tag === "주보소식"
+          ? `/info/bulletin?date=${x.created_at.slice(0, 10)}`
+          : `/news/${x.id}`,
+      }));
       const posts: Post[] = (b.data ?? []).map((x) => ({ ...x, href: `/board/${x.id}` }));
       setPosts([...news, ...posts].sort((a, c) => c.created_at.localeCompare(a.created_at)));
     });

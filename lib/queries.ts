@@ -116,7 +116,12 @@ export async function getHomeData() {
     worships: (w.data ?? []) as Worship[],
     sermons: (s.data ?? []) as Sermon[],
     news: [
-      ...((n.data ?? []) as News[]).map((x) => ({ ...x, href: `/news/${x.id}` })),
+      ...((n.data ?? []) as News[]).map((x) => ({
+        ...x,
+        href: x.tag === "주보소식"
+          ? `/info/bulletin?date=${x.created_at.slice(0, 10)}`
+          : `/news/${x.id}`,
+      })),
       ...(p.data ?? []).map((x) => ({ id: x.id, tag: x.category, title: x.title, created_at: x.created_at, content: x.content, href: `/board/${x.id}` }) as News),
     ]
       .sort((a, b) => b.created_at.localeCompare(a.created_at))

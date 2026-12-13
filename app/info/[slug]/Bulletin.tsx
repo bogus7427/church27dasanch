@@ -2,6 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element */
 import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { useProfile } from "@/lib/useProfile";
@@ -21,6 +22,10 @@ export default function Bulletin({ category = "주보" }: { category?: string })
   const [open, setOpen] = useState<number | null>(null);
   const [shown, setShown] = useState(PAGE);
   const [year, setYear] = useState<string | null>(null);
+  const searchParams = useSearchParams();
+  const initialDate = category === "주보"
+    ? (/^\d{4}-\d{2}-\d{2}$/.test(searchParams.get("date") ?? "") ? searchParams.get("date") : null)
+    : null;
   const { user, isAdmin, canComment } = useProfile();
   const isColumn = isMemberBoard(category); // 다산칼럼·교우소식·중보기도: 회원 누구나 글쓰기
 
@@ -36,8 +41,19 @@ export default function Bulletin({ category = "주보" }: { category?: string })
         const list = VIDEO_BOARDS.includes(category) ? all.slice(0, VIDEO_MAX) : all; // 영상 게시판은 최신 20개만
         setRows(list);
         if (list[0] && !isMemberBoard(category) && category !== "주보") setOpen(list[0].id); // 영상 게시판만 최신 글 펼침 (주보·회원 게시판은 눌렀을 때만)
+        if (category === "주보" && initialDate) {
+          const matched = list.find((row) => row.created_at.slice(0, 10) === initialDate);
+          if (matched) {
+            setYear(initialDate.slice(0, 4));
+            setOpen(matched.id);
+            setShown(PAGE);
+            window.setTimeout(() => {
+              document.getElementById(`bulletin-${matched.id}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+            }, 100);
+          }
+        }
       });
-  }, [category]);
+  }, [category, initialDate]);
 
   if (rows === null) return <p className="py-16 text-center text-navy/40">불러오는 중…</p>;
   const writeBtn = isColumn && (
@@ -98,7 +114,7 @@ export default function Bulletin({ category = "주보" }: { category?: string })
           const text = lines.filter((l) => !isImg(l) && !isVid(l)).join("\n").trim();
           const isOpen = open === r.id;
           return (
-            <li key={r.id} className="border-b border-navy/10">
+            <li id={`bulletin-${r.id}`} key={r.id} className="scroll-mt-36 border-b border-navy/10">
               <button
                 onClick={() => setOpen(isOpen ? null : r.id)}
                 className={`grid w-full grid-cols-[60px_1fr_110px] items-center py-4 text-center hover:bg-cream ${isOpen ? "bg-cream" : ""}`}
