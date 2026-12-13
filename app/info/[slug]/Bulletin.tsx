@@ -150,13 +150,17 @@ export default function Bulletin({ category = "주보" }: { category?: string })
                     </div>
                   )}
                   {vids.map((id) => (
-                    <div key={id} className="mx-auto aspect-video w-full max-w-3xl overflow-hidden rounded-xl shadow">
-                      <iframe
-                        title={r.title}
-                        className="h-full w-full"
-                        src={`https://www.youtube-nocookie.com/embed/${id}?rel=0`}
-                        allowFullScreen
-                      />
+                    <div key={id} className="mx-auto w-full max-w-3xl">
+                      <div className="aspect-video w-full overflow-hidden rounded-xl shadow">
+                        <iframe
+                          title={r.title}
+                          className="h-full w-full"
+                          src={`https://www.youtube-nocookie.com/embed/${id}?rel=0&fs=0`}
+                        />
+                      </div>
+                      <p className="mt-2 text-center text-xs text-navy/60">
+                        ※ 현재 화면 그대로 시청하시면 끊김 없이 재생됩니다. (전체화면 시청은 우측 하단 ‘YouTube’ 버튼을 눌러 앱에서 이용해 주세요.)
+                      </p>
                     </div>
                   ))}
                   {text && <p className="mx-auto max-w-3xl whitespace-pre-line rounded-xl bg-white p-6 leading-8 text-navy/80 md:p-8">{text}</p>}

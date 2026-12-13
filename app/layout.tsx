@@ -20,6 +20,14 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="ko" suppressHydrationWarning className={`${display.variable} ${body.variable} ${btn.variable} h-full antialiased`}>
+      <head>
+        <link rel="preconnect" href="https://www.youtube-nocookie.com" />
+        <link rel="preconnect" href="https://i.ytimg.com" />
+        <link rel="preconnect" href="https://www.google.com" />
+        <link rel="dns-prefetch" href="https://www.youtube-nocookie.com" />
+        <link rel="dns-prefetch" href="https://i.ytimg.com" />
+        <link rel="dns-prefetch" href="https://googlevideo.com" />
+      </head>
       <body className="min-h-full flex flex-col">
         {/* 교회소개 새 창(dasanIntro)에서는 헤더 숨김 — 화면 그리기 전에 표시 */}
         <script dangerouslySetInnerHTML={{ __html: `if(window.name==="dasanIntro"&&!matchMedia("(pointer: coarse)").matches)document.documentElement.classList.add("popup")` }} />

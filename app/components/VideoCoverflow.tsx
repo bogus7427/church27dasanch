@@ -84,10 +84,9 @@ export default function VideoCoverflow({ videos, channelUrl }: { videos: CoverVi
                 {center && playing === v.yt ? (
                   <iframe
                     className="absolute inset-0 h-full w-full"
-                    src={`https://www.youtube-nocookie.com/embed/${v.yt}?autoplay=1&rel=0`}
+                    src={`https://www.youtube-nocookie.com/embed/${v.yt}?autoplay=1&rel=0&fs=0`}
                     title={v.title}
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
                   />
                 ) : (
                   <button
@@ -109,6 +108,9 @@ export default function VideoCoverflow({ videos, channelUrl }: { videos: CoverVi
                   </button>
                 )}
               </div>
+              <p className="px-3 py-2 text-center text-[11px] leading-snug text-navy/60">
+                ※ 현재 화면 그대로 시청하시면 끊김 없이 재생됩니다. (전체화면 시청은 우측 하단 ‘YouTube’ 버튼을 눌러 앱에서 이용해 주세요.)
+              </p>
             </div>
           );
         })}
