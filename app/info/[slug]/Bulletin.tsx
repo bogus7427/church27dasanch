@@ -47,13 +47,25 @@ export default function Bulletin({ category = "주보" }: { category?: string })
             setYear(initialDate.slice(0, 4));
             setOpen(matched.id);
             setShown(PAGE);
-            window.setTimeout(() => {
-              document.getElementById(`bulletin-${matched.id}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
-            }, 100);
           }
         }
       });
   }, [category, initialDate]);
+
+  useEffect(() => {
+    if (category !== "주보" || !initialDate || open === null) return;
+    let firstFrame = 0;
+    let secondFrame = 0;
+    firstFrame = window.requestAnimationFrame(() => {
+      secondFrame = window.requestAnimationFrame(() => {
+        document.getElementById(`bulletin-${open}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+    });
+    return () => {
+      window.cancelAnimationFrame(firstFrame);
+      window.cancelAnimationFrame(secondFrame);
+    };
+  }, [category, initialDate, open, rows, year]);
 
   if (rows === null) return <p className="py-16 text-center text-navy/40">불러오는 중…</p>;
   const writeBtn = isColumn && (
