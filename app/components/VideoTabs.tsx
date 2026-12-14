@@ -5,12 +5,9 @@ import Link from "next/link";
 import VideoCoverflow, { type CoverVideo } from "./VideoCoverflow";
 import { classify } from "@/lib/classifyVideo";
 
-/** 메인 DASAN TV: 예배·설교 / 찬양 으로 나눠 보기 (제목에 "찬양"이 있으면 찬양) */
-const isPraise = (t: string) => /찬양|워십|worship/i.test(t);
 const CATS = [
   ["sermon", "예배 · 설교", "/video"],
   ["friday", "금요기도회", "/info/friday"],
-  ["praise", "찬양", "/info/choir"],
   ["choir", "찬양대", "/info/choir"],
   ["team", "찬양팀", "/info/praise"],
   ["event", "특별행사", "/info/event"],
@@ -22,7 +19,7 @@ const catOf = (t: string): Cat => {
   if (c === "찬양대") return "choir";
   if (c === "금요기도회") return "friday";
   if (c === "특별행사") return "event";
-  return isPraise(t) ? "praise" : "sermon";
+  return "sermon";
 };
 
 export default function VideoTabs({ videos, channelUrl }: { videos: CoverVideo[]; channelUrl: string }) {
