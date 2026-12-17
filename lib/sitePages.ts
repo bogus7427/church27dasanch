@@ -137,6 +137,7 @@ export const SECTIONS: Section[] = [
         slug: "resurrection-garden",
         title: "부활의 동산",
         kind: "page",
+        video: "tqX03GhvnmA",
         body: [
           "부활의 동산은 먼저 주님 품에 안긴 다산교회 성도들이 부활의 소망 가운데 안식하고 있는 교회 묘원입니다.",
           "1987년 교인 14가정이 마음을 모아 시작한 이 동산은 30여 년 동안 다산면 벌지리에서 성도들의 쉼터가 되었고, 2020년 성산면 기족리로 자리를 옮겨 새롭게 단장하였습니다.",
