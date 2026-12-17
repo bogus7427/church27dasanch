@@ -19,6 +19,17 @@ const fmt = (d: string, full = true) => {
   return full ? `${y}.${m}.${day}` : `${m}.${day}`;
 };
 
+/** 글을 띄어쓰기 기준으로 약 2/3 : 1/3 두 덩이로 나눔 (암송말씀 두 줄 표시용) */
+function twoThirds(text: string): [string, string] {
+  const t = text.replace(/\s+/g, " ").trim();
+  const target = (t.length * 2) / 3;
+  let cut = -1;
+  for (let i = t.indexOf(" "); i !== -1; i = t.indexOf(" ", i + 1)) {
+    if (cut === -1 || Math.abs(i - target) < Math.abs(cut - target)) cut = i;
+  }
+  return cut === -1 ? [t, ""] : [t.slice(0, cut), " " + t.slice(cut + 1)];
+}
+
 function Empty({ text }: { text: string }) {
   return <p className="rounded-3xl bg-white py-12 text-center text-navy/40">{text}</p>;
 }
@@ -152,7 +163,12 @@ export default async function Home() {
         {/* 이번 주 암송말씀 (주보) */}
         <figure className="relative mx-auto mt-4 max-w-6xl rounded-[2rem] bg-white/80 px-8 py-8 text-center md:px-16">
           <figcaption className="text-sm font-bold tracking-widest text-gold">이번 주 암송말씀</figcaption>
-          <blockquote className="mt-3 text-lg leading-8 text-navy md:text-xl">“{memory.memory}”</blockquote>
+          <blockquote className="mt-3 text-lg leading-8 text-navy md:text-xl">
+            {/* PC: 위 줄 약 2/3, 아래 줄 약 1/3 (휴대폰은 자연스럽게 줄바꿈) */}
+            “{twoThirds(memory.memory)[0]}
+            <br className="hidden md:block" />
+            {twoThirds(memory.memory)[1]}”
+          </blockquote>
           <p className="mt-2 text-sm text-navy/50">{memory.memoryRef}</p>
         </figure>
       </section>
