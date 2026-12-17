@@ -106,9 +106,23 @@ export const SECTIONS: Section[] = [
           },
         ],
       },
-      // 사진·설명은 받는 대로 채움 (비어 있으면 "내용 준비 중")
-      { slug: "welfare", title: "다함께 행복한 복지누리", kind: "page" },
-      { slug: "resurrection-garden", title: "부활의 동산", kind: "page" },
+      // 연혁(lib/history.ts)에 있는 내용으로 채움
+      {
+        slug: "welfare",
+        title: "다함께 행복한 복지누리",
+        kind: "page",
+        info: [["2020년 12월", "다함께 행복한 복지누리 법인 설립 및 다함께 돌봄센터 운영 시작"]],
+      },
+      {
+        slug: "resurrection-garden",
+        title: "부활의 동산",
+        kind: "page",
+        info: [
+          ["1987년 7월", "교인 14가정이 다산면 벌지리 443번지에 묘지 부지(2,833m²) 구입"],
+          ["1999년 10월", "묘지 진입로 부지(벌지리 442번지, 1,111m²) 추가 구입"],
+          ["2020년 9월", "고령군 성산면 가족리 산 14-4로 이전 및 개장"],
+        ],
+      },
       {
         slug: "location",
         title: "오시는길",
