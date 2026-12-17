@@ -127,6 +127,12 @@ export default async function InfoPage({ params }: { params: Promise<{ slug: str
                   {t}
                 </p>
               ))}
+              {page.verse && (
+                <blockquote className="my-10 rounded-3xl bg-[#f1f4e4] px-8 py-10 text-center">
+                  <p className="whitespace-pre-line text-xl leading-9 text-navy md:text-2xl">{page.verse[0]}</p>
+                  <p className="mt-3 text-sm text-navy/50">{page.verse[1]}</p>
+                </blockquote>
+              )}
               {page.history && (
                 <ol className="space-y-4 border-l-2 border-gold/40 pl-6">
                   {HISTORY.map(([d, t], i) => (
@@ -198,6 +204,7 @@ export default async function InfoPage({ params }: { params: Promise<{ slug: str
                   ))}
                 </div>
               )}
+              {page.infoTitle && page.info && <h2 className="mb-2 mt-10 border-b-2 border-navy pb-3 text-xl font-extrabold text-navy">{page.infoTitle}</h2>}
               {page.info && slug !== "logo" && (
                 <dl className="divide-y divide-navy/10">
                   {page.info.map(([k, v]) => (
@@ -215,6 +222,24 @@ export default async function InfoPage({ params }: { params: Promise<{ slug: str
                     <img key={src} src={src} alt="" loading="lazy" className="aspect-[3/2] w-full rounded-xl object-cover" />
                   ))}
                 </div>
+              )}
+              {page.figures && (
+                <section className="mt-12">
+                  <h2 className="mb-6 border-b-2 border-navy pb-3 text-xl font-extrabold text-navy">{page.figures.h}</h2>
+                  <div className="grid gap-6 md:grid-cols-2">
+                    {page.figures.items.map((f) => (
+                      <figure key={f.src}>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={f.src} alt={f.title} loading="lazy" className="aspect-[4/3] w-full rounded-2xl object-cover" />
+                        <figcaption className="mt-3">
+                          <span className="block font-bold text-navy">{f.title}</span>
+                          <span className="block text-sm text-navy/60">{f.caption}</span>
+                        </figcaption>
+                      </figure>
+                    ))}
+                  </div>
+                  {page.figures.note && <p className="mt-4 text-xs text-navy/40">{page.figures.note}</p>}
+                </section>
               )}
               {page.map && (
                 <iframe

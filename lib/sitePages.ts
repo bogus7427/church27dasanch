@@ -21,6 +21,9 @@ export type SubPage = {
   people?: { role: string; name?: string; img: string }[];
   places?: [string, [string, number[]][]][];
   map?: boolean;
+  verse?: [string, string]; // 성구, 장절
+  infoTitle?: string; // info 표 위 제목
+  figures?: { h: string; items: { src: string; title: string; caption: string }[]; note?: string };
 };
 
 export type Section = { label: string; en: string; pages: SubPage[] };
@@ -134,11 +137,25 @@ export const SECTIONS: Section[] = [
         slug: "resurrection-garden",
         title: "부활의 동산",
         kind: "page",
-        info: [
-          ["1987년 7월", "교인 14가정이 다산면 벌지리 443번지에 묘지 부지(2,833m²) 구입"],
-          ["1999년 10월", "묘지 진입로 부지(벌지리 442번지, 1,111m²) 추가 구입"],
-          ["2020년 9월", "고령군 성산면 가족리 산 14-4로 이전 및 개장"],
+        body: [
+          "부활의 동산은 먼저 주님 품에 안긴 다산교회 성도들이 부활의 소망 가운데 안식하고 있는 교회 묘원입니다.",
+          "1987년 교인 14가정이 마음을 모아 시작한 이 동산은 30여 년 동안 다산면 벌지리에서 성도들의 쉼터가 되었고, 2020년 성산면 기족리로 자리를 옮겨 새롭게 단장하였습니다.",
         ],
+        verse: ["“나는 부활이요 생명이니\n나를 믿는 자는 죽어도 살겠고”", "요한복음 11장 25절 (개역한글)"],
+        infoTitle: "연혁",
+        info: [
+          ["1987년 7월", "교인 14가정이 다산면 벌지리 443번지에 묘지 부지(2,833㎡) 구입"],
+          ["1999년 10월", "묘지 진입로 부지(벌지리 442번지, 1,111㎡) 추가 구입"],
+          ["2020년 9월", "고령군 성산면 기족리 산 14-4로 이전 및 개장"],
+        ],
+        figures: {
+          h: "항공사진으로 보는 부활의 동산",
+          items: [
+            { src: "/info/garden-old.jpg", title: "옛 부활의 동산 (1987~2020)", caption: "경북 고령군 다산면 벌지리 443번지" },
+            { src: "/info/garden-new.jpg", title: "현재 부활의 동산 (2020~)", caption: "경북 고령군 성산면 기족리 산 14-4" },
+          ],
+          note: "항공사진 출처: 카카오맵 스카이뷰 (© kakao, 국토지리정보원)",
+        },
       },
       {
         slug: "location",
