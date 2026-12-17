@@ -4,12 +4,12 @@
 import { useState } from "react";
 
 /** 썸네일을 먼저 보여주고, 클릭하면 유튜브 플레이어로 교체 (페이지 로딩 가볍게) */
-export default function Player({ id, title }: { id: string; title: string }) {
+export default function Player({ id, title, frameClass = "shadow-[8px_8px_0_#000]" }: { id: string; title: string; frameClass?: string }) {
   const [play, setPlay] = useState(false);
 
   return (
     <div>
-      <div className="relative aspect-video w-full overflow-hidden bg-black shadow-[8px_8px_0_#000]">
+      <div className={`relative aspect-video w-full overflow-hidden bg-black ${frameClass}`}>
         {play ? (
           <iframe
             className="absolute inset-0 h-full w-full"

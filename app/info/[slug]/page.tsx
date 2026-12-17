@@ -1,4 +1,5 @@
 import { getDeptAlbum } from "@/lib/queries";
+import Player from "@/app/video/Player";
 import { Suspense } from "react";
 import SectionNav, { PageTitle } from "@/app/components/SectionNav";
 import { notFound } from "next/navigation";
@@ -37,20 +38,7 @@ export default async function InfoPage({ params }: { params: Promise<{ slug: str
   const images = slug === "children" && albumImages ? ["/hq/children.jpg", ...albumImages] : albumImages;
   const empty = !page.body && !page.info && !page.groups && !page.history && !page.video && !page.people && !page.places;
 
-  const videoBlock = page.video && (
-    <div>
-      <div className="aspect-video overflow-hidden rounded-2xl">
-        <iframe
-          title={page.title}
-          className="h-full w-full"
-          src={`https://www.youtube-nocookie.com/embed/${page.video}?rel=0&fs=0`}
-        />
-      </div>
-      <p className="mt-2 text-center text-xs text-navy/60">
-        ※ 현재 화면 그대로 시청하시면 끊김 없이 재생됩니다. (전체화면 시청은 우측 하단 ‘YouTube’ 버튼을 눌러 앱에서 이용해 주세요.)
-      </p>
-    </div>
-  );
+  const videoBlock = page.video && <Player id={page.video} title={page.title} frameClass="rounded-2xl" />;
 
   return (
     <div className="bg-white">
