@@ -113,8 +113,8 @@ export default async function Home() {
           </h1>
           <p className="mx-auto mt-8 max-w-2xl text-xl text-navy/60 md:text-2xl lg:max-w-none lg:text-[clamp(1.1rem,1.9vw,1.5rem)]">
             {/* PC에서는 한 줄 (휴대폰은 화면이 좁아 줄바꿈) */}
-            <span className="whitespace-pre-line lg:whitespace-nowrap">{pickText(saved, "hero_verse").replace(/\s*\n\s*/g, " ")}</span>
-            <span className="mt-2 block text-lg">{pickText(saved, "hero_verse_ref")}</span>
+            <span className="whitespace-pre-line lg:whitespace-nowrap">{pickText(saved, "home_hero_verse").replace(/\s*\n\s*/g, " ")}</span>
+            <span className="mt-2 block text-lg">{pickText(saved, "home_hero_verse_ref")}</span>
           </p>
           <div className="mt-10 flex flex-wrap justify-center gap-3">
             <Pill href="/info/worship" dark>
