@@ -12,6 +12,7 @@ const errKo = (m: string) => {
   if (m.includes("Email not confirmed")) return "이메일 인증이 아직 완료되지 않았습니다. 메일함을 확인해주세요.";
   if (m.includes("User already registered")) return "이미 가입된 이메일입니다.";
   if (m.includes("Password should be")) return "비밀번호는 6자 이상이어야 합니다.";
+  if (m.includes("rate limit") || m.includes("security purposes")) return "메일 요청이 너무 잦습니다. 잠시 후 다시 시도해주세요.";
   if (m.includes("provider is not enabled")) return "이 로그인 방식이 아직 활성화되지 않았습니다. 관리자에게 문의하세요.";
   return m;
 };
@@ -25,8 +26,21 @@ export default function AuthForm({ mode }: { mode: Mode }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [forgot, setForgot] = useState(false); // 비밀번호 찾기 화면
 
   const isSignup = mode === "signup";
+
+  // 비밀번호 찾기: 입력한 이메일로 재설정 링크 보내기
+  async function sendReset(e: React.FormEvent) {
+    e.preventDefault();
+    setError("");
+    setNotice("");
+    setLoading(true);
+    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${location.origin}/reset-password` });
+    setLoading(false);
+    if (error) return setError(errKo(error.message));
+    setNotice(`${email} 로 비밀번호 재설정 메일을 보냈습니다. 메일의 링크를 눌러 새 비밀번호를 정해 주세요. (메일이 안 보이면 스팸함도 확인해 주세요)`);
+  }
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -107,7 +121,29 @@ export default function AuthForm({ mode }: { mode: Mode }) {
             <span className="h-px flex-1 bg-navy/10" />
           </div>
 
-          {/* 이메일 */}
+          {/* 비밀번호 찾기 */}
+          {forgot ? (
+            <form onSubmit={sendReset} className="space-y-3">
+              <p className="text-sm text-navy/70">가입하신 이메일을 입력하시면 비밀번호를 새로 정할 수 있는 링크를 보내드립니다.</p>
+              <input className={input} type="email" placeholder="이메일" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+              {error && <p className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600">{error}</p>}
+              {notice && <p className="rounded-lg bg-green-50 px-4 py-3 text-sm text-green-700">{notice}</p>}
+              <button disabled={loading} className="btn w-full rounded-xl bg-navy py-3 text-white transition hover:bg-black disabled:opacity-50">
+                {loading ? "보내는 중..." : "재설정 메일 받기"}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setForgot(false);
+                  setError("");
+                  setNotice("");
+                }}
+                className="w-full text-center text-sm text-navy/60 underline underline-offset-2"
+              >
+                로그인으로 돌아가기
+              </button>
+            </form>
+          ) : (
           <form onSubmit={onSubmit} className="space-y-3">
             {isSignup && (
               <input className={input} placeholder="이름" value={name} onChange={(e) => setName(e.target.value)} required />
@@ -144,7 +180,21 @@ export default function AuthForm({ mode }: { mode: Mode }) {
             >
               {loading ? "처리 중..." : isSignup ? "이메일로 가입하기" : "로그인"}
             </button>
+            {!isSignup && (
+              <button
+                type="button"
+                onClick={() => {
+                  setForgot(true);
+                  setError("");
+                  setNotice("");
+                }}
+                className="w-full text-center text-sm text-navy/60 underline underline-offset-2 hover:text-navy"
+              >
+                비밀번호를 잊으셨나요?
+              </button>
+            )}
           </form>
+          )}
 
           <p className="text-center text-sm text-navy/60">
             {isSignup ? "이미 계정이 있으신가요? " : "아직 회원이 아니신가요? "}
