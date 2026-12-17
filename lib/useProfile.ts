@@ -41,7 +41,14 @@ export function useProfile() {
       .select("id,email,full_name,gender,phone,address,avatar_url,role,onboarded_at")
       .eq("id", u.id)
       .maybeSingle();
-    setProfile((data as Profile) ?? null);
+    const p = (data as Profile) ?? null;
+    // 이메일 가입 때 적은 휴대폰 번호를 처음 로그인할 때 프로필에 옮김
+    const signupPhone = (u.user_metadata?.phone as string | undefined)?.trim();
+    if (p && !p.phone && signupPhone) {
+      const { error } = await supabase.from("profiles").update({ phone: signupPhone.slice(0, 20) }).eq("id", u.id);
+      if (!error) p.phone = signupPhone.slice(0, 20);
+    }
+    setProfile(p);
     setLoading(false);
   }, []);
 

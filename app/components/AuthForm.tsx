@@ -23,6 +23,7 @@ export default function AuthForm({ mode }: { mode: Mode }) {
   const [password, setPassword] = useState("");
   const [password2, setPassword2] = useState("");
   const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -47,13 +48,14 @@ export default function AuthForm({ mode }: { mode: Mode }) {
     setError("");
     setNotice("");
     if (isSignup && password !== password2) return setError("비밀번호가 서로 다릅니다.");
+    if (isSignup && phone.replace(/\D/g, "").length < 9) return setError("휴대폰 번호를 정확히 입력해주세요.");
     setLoading(true);
 
     if (isSignup) {
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
-        options: { data: { full_name: name }, emailRedirectTo: `${location.origin}/` },
+        options: { data: { full_name: name, phone: phone.trim() }, emailRedirectTo: `${location.origin}/` },
       });
       setLoading(false);
       if (error) return setError(errKo(error.message));
@@ -146,7 +148,20 @@ export default function AuthForm({ mode }: { mode: Mode }) {
           ) : (
           <form onSubmit={onSubmit} className="space-y-3">
             {isSignup && (
-              <input className={input} placeholder="이름" value={name} onChange={(e) => setName(e.target.value)} required />
+              <>
+                <input className={input} placeholder="이름" value={name} onChange={(e) => setName(e.target.value)} required />
+                <input
+                  className={input}
+                  type="tel"
+                  inputMode="tel"
+                  placeholder="휴대폰 번호 (예: 010-1234-5678)"
+                  autoComplete="tel"
+                  maxLength={20}
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  required
+                />
+              </>
             )}
             <input className={input} type="email" placeholder="이메일" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
             <input
