@@ -37,6 +37,21 @@ export default async function InfoPage({ params }: { params: Promise<{ slug: str
   const images = slug === "children" && albumImages ? ["/hq/children.jpg", ...albumImages] : albumImages;
   const empty = !page.body && !page.info && !page.groups && !page.history && !page.video && !page.people && !page.places;
 
+  const videoBlock = page.video && (
+    <div>
+      <div className="aspect-video overflow-hidden rounded-2xl">
+        <iframe
+          title={page.title}
+          className="h-full w-full"
+          src={`https://www.youtube-nocookie.com/embed/${page.video}?rel=0&fs=0`}
+        />
+      </div>
+      <p className="mt-2 text-center text-xs text-navy/60">
+        ※ 현재 화면 그대로 시청하시면 끊김 없이 재생됩니다. (전체화면 시청은 우측 하단 ‘YouTube’ 버튼을 눌러 앱에서 이용해 주세요.)
+      </p>
+    </div>
+  );
+
   return (
     <div className="bg-white">
       <SectionNav slug={slug} />
@@ -72,20 +87,7 @@ export default async function InfoPage({ params }: { params: Promise<{ slug: str
           ) : (
             <>
               {page.lead && <p className="mb-10 text-center text-2xl font-bold text-gold md:text-3xl">{page.lead}</p>}
-              {page.video && (
-                <div>
-                  <div className="aspect-video overflow-hidden rounded-2xl">
-                    <iframe
-                      title={page.title}
-                      className="h-full w-full"
-                      src={`https://www.youtube-nocookie.com/embed/${page.video}?rel=0&fs=0`}
-                    />
-                  </div>
-                  <p className="mt-2 text-center text-xs text-navy/60">
-                    ※ 현재 화면 그대로 시청하시면 끊김 없이 재생됩니다. (전체화면 시청은 우측 하단 ‘YouTube’ 버튼을 눌러 앱에서 이용해 주세요.)
-                  </p>
-                </div>
-              )}
+              {!page.videoLast && videoBlock}
               {slug === "logo" && page.info ? (
                 // 교회로고: 왼쪽 로고 · 오른쪽 의미 설명 (모바일은 위아래)
                 <div className="grid items-center gap-12 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:gap-16">
@@ -241,6 +243,7 @@ export default async function InfoPage({ params }: { params: Promise<{ slug: str
                   {page.figures.note && <p className="mt-4 text-xs text-navy/40">{page.figures.note}</p>}
                 </section>
               )}
+              {page.videoLast && <div className="mt-12">{videoBlock}</div>}
               {page.map && (
                 <iframe
                   title="지도"
