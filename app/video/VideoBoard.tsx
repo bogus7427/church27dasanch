@@ -1,7 +1,7 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Player from "./Player";
 import Comments from "../components/Comments";
 
@@ -11,6 +11,14 @@ export default function VideoBoard({ videos, channelUrl }: { videos: BoardVideo[
   const [sel, setSel] = useState(0);
   const [shown, setShown] = useState(20);
   const cur = videos[sel];
+
+  // 메인 '이번 주 말씀'에서 /video?v=유튜브ID 로 오면 그 영상을 바로 띄움
+  useEffect(() => {
+    const v = new URLSearchParams(window.location.search).get("v");
+    const i = v ? videos.findIndex((x) => x.yt === v) : -1;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- 주소창 값은 브라우저에서만 읽을 수 있음
+    if (i > 0) setSel(i);
+  }, [videos]);
 
   if (!cur) {
     return (

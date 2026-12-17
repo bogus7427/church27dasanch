@@ -101,9 +101,8 @@ export default async function Home() {
             <span className="text-gold">행복한 다산교회</span>
           </h1>
           <p className="mx-auto mt-8 max-w-2xl text-xl text-navy/60 md:text-2xl">
-            <span className="mb-3 block font-bold text-navy">{pickText(saved, "home_motto")}</span>
-            <span className="whitespace-pre-line">{pickText(saved, "home_verse")}</span>
-            <span className="mt-2 block text-lg">{pickText(saved, "home_verse_ref")}</span>
+            <span className="whitespace-pre-line">{pickText(saved, "hero_verse")}</span>
+            <span className="mt-2 block text-lg">{pickText(saved, "hero_verse_ref")}</span>
           </p>
           <div className="mt-10 flex flex-wrap justify-center gap-3">
             <Pill href="/info/worship" dark>
@@ -125,7 +124,7 @@ export default async function Home() {
             </p>
           </div>
           <div className="grid gap-4 md:grid-cols-2">
-            <a href="/video" className="hero-card group relative flex aspect-[4/3] flex-col md:aspect-[16/9] justify-end overflow-hidden rounded-[2rem] bg-navy p-7 text-left text-white" style={{ animationDelay: "0.25s" }}>
+            <a href={week?.video_url && youtubeId(week.video_url) ? `/video?v=${youtubeId(week.video_url)}#featured` : "/video"} className="hero-card group relative flex aspect-[4/3] flex-col md:aspect-[16/9] justify-end overflow-hidden rounded-[2rem] bg-navy p-7 text-left text-white" style={{ animationDelay: "0.25s" }}>
               <div className="hero-zoom absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url(${IMG.bibleRead})`, animationDelay: "-6s" }} />
               <div className="absolute inset-0 bg-gradient-to-t from-[rgba(22,56,79,.95)] to-[rgba(22,56,79,.25)]" />
               <div className="hero-text relative">
@@ -194,6 +193,11 @@ export default async function Home() {
       {/* About */}
       <section id="about" className="scroll-mt-20 px-5 py-28">
         <Heading title={pickText(saved, "home_practice_title")} desc={pickText(saved, "home_practice_desc")} />
+        {/* 올해 표어 성구 (행 19:20) */}
+        <blockquote className="reveal mx-auto -mt-6 mb-14 max-w-3xl text-center">
+          <p className="whitespace-pre-line text-xl leading-9 text-navy md:text-2xl">{text("home_verse")}</p>
+          <p className="mt-2 text-base text-navy/50">{text("home_verse_ref")}</p>
+        </blockquote>
         <div className="mx-auto grid max-w-6xl gap-5 md:grid-cols-3">
           {pickRows(saved, "home_practice").map(([t, d = ""], i) => [String(i + 1).padStart(2, "0"), t, d]).map(([n, t, d]) => (
             <div key={t} className="reveal lift rounded-[2rem] bg-white p-10">
