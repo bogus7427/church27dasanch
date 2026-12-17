@@ -83,7 +83,7 @@ const input = "w-full rounded-lg border border-navy/15 bg-white px-3 py-2.5 text
 
 export default function AdminPage() {
   const { user, isAdmin, loading } = useProfile();
-  const [tab, setTab] = useState<Tab>("posts");
+  const [tab, setTab] = useState<Tab>("bulletin");
 
   if (loading) return <p className="py-40 text-center text-navy/40">불러오는 중…</p>;
   if (!user || !isAdmin)
@@ -96,14 +96,13 @@ export default function AdminPage() {
       </div>
     );
 
-  const tabs: [Tab, string][] = [
-    ["bulletin", "주보 올리기"],
-    ...TABLES.map((t) => [t.table, t.label] as [Tab, string]),
-    ["comments", "댓글"],
-    ["members", "회원"],
-    ["texts", "메인 문구"],
-    ["greet", "인사말"],
-    ["settings", "SNS 설정"],
+  // 용도별 묶음 (자주 쓰는 것부터)
+  const groups: { h: string; tabs: [Tab, string][] }[] = [
+    { h: "매주 올리기", tabs: [["bulletin", "주보 올리기"], ["sermons", "설교"], ["news", "소식"], ["posts", "게시판"]] },
+    { h: "사진", tabs: [["photos", "다산앨범 사진"]] },
+    { h: "홈페이지 글", tabs: [["texts", "메인 문구"], ["greet", "인사말"], ["worships", "예배시간"]] },
+    { h: "회원·댓글", tabs: [["members", "회원"], ["comments", "댓글"]] },
+    { h: "설정", tabs: [["settings", "SNS 주소"]] },
   ];
 
   return (
@@ -111,17 +110,24 @@ export default function AdminPage() {
       <h1 className="text-4xl text-navy">관리자</h1>
       <p className="mt-2 text-navy/50">추가 · 수정 · 삭제한 내용은 홈페이지에 최대 1분 안에 반영됩니다.</p>
 
-      <div className="mt-8 flex flex-wrap gap-2">
-        {tabs.map(([k, l]) => (
-          <button
-            key={k}
-            onClick={() => setTab(k)}
-            className={`btn rounded-full px-5 py-1.5 transition ${tab === k ? "bg-navy text-white" : "bg-white text-navy hover:bg-cream"}`}
-          >
-            {l}
-          </button>
+      <nav className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-5" aria-label="관리 메뉴">
+        {groups.map((g) => (
+          <div key={g.h} className={`rounded-2xl p-4 ${g.tabs.some(([k]) => k === tab) ? "bg-cream" : "bg-white"}`}>
+            <p className="mb-2 text-xs font-bold tracking-widest text-navy/50">{g.h}</p>
+            <div className="flex flex-wrap gap-2">
+              {g.tabs.map(([k, l]) => (
+                <button
+                  key={k}
+                  onClick={() => setTab(k)}
+                  className={`btn rounded-full px-4 py-1.5 text-sm transition ${tab === k ? "bg-navy text-white" : "bg-navy/5 text-navy hover:bg-navy/10"}`}
+                >
+                  {l}
+                </button>
+              ))}
+            </div>
+          </div>
         ))}
-      </div>
+      </nav>
 
       <div className="mt-8">
         {tab === "bulletin" ? (
