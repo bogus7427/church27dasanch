@@ -994,7 +994,8 @@ function Settings() {
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
-    const { data } = await supabase.from("site_settings").select("key,label,value").order("key");
+    // SNS 주소만 (메인 문구·인사말 등은 각 메뉴에서)
+    const { data } = await supabase.from("site_settings").select("key,label,value").like("key", "sns_%").order("key");
     const dbMap = new Map((data ?? []).map((r) => [r.key, { key: r.key, label: r.label ?? r.key, value: r.value ?? "" }]));
     // 기본 SNS 항목은 DB에 없어도 목록에 표시
     for (const [key, label] of SNS_KEYS) {
@@ -1014,6 +1015,7 @@ function Settings() {
     const label = editing.label.trim() || key;
     const value = editing.value.trim();
     if (!key) return setMsg({ ok: false, text: "설정 키(key)를 입력해 주세요." });
+    if (!key.startsWith("sns_")) return setMsg({ ok: false, text: "SNS 설정 키는 sns_ 로 시작해야 합니다. (예: sns_facebook)" });
     if (SNS_KEYS.some(([k]) => k === key) && value && !/^https?:\/\//.test(value)) {
       return setMsg({ ok: false, text: `${label} 주소는 https:// 로 시작해야 합니다.` });
     }
