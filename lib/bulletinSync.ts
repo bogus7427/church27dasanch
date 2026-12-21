@@ -36,7 +36,7 @@ async function loadImages(content: string | null): Promise<Img[]> {
 }
 
 /** Gemini 에 주보 이미지 + 질문 → JSON */
-async function askGemini<T>(key: string, prompt: string, images: Img[]): Promise<T> {
+export async function askGemini<T>(key: string, prompt: string, images: Img[]): Promise<T> {
   const res = await fetch(
     `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${key}`,
     {

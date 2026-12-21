@@ -199,6 +199,7 @@ function Crud({ cfg }: { cfg: TableCfg }) {
         </button>
       </div>
       {err && <p className="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600">{err}</p>}
+      {cfg.table === "news" && <NewsFromBulletin onDone={load} />}
 
       <div className="overflow-x-auto rounded-2xl bg-white">
         <table className="w-full min-w-[640px] text-left text-sm">
@@ -253,6 +254,60 @@ function Crud({ cfg }: { cfg: TableCfg }) {
         />
       )}
     </div>
+  );
+}
+
+function NewsFromBulletin({ onDone }: { onDone: () => void }) {
+  const sunday = () => {
+    const d = new Date();
+    d.setDate(d.getDate() - d.getDay());
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  };
+  const [date, setDate] = useState(sunday);
+  const [files, setFiles] = useState<File[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!files.length) return setMsg({ ok: false, text: "주보 이미지를 골라주세요." });
+    setBusy(true);
+    setMsg({ ok: true, text: "주보 이미지를 분석해 교회소식을 올리는 중…" });
+    const form = new FormData();
+    form.append("date", date);
+    for (const f of files) form.append("files", await shrinkImage(f, 2000, 0.85));
+    const { data: s } = await supabase.auth.getSession();
+    const res = await fetch("/api/admin/news-from-bulletin", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${s.session?.access_token ?? ""}` },
+      body: form,
+    });
+    const j = (await res.json().catch(() => ({}))) as { error?: string; title?: string; count?: number };
+    setBusy(false);
+    if (!res.ok) return setMsg({ ok: false, text: j.error ?? "올리지 못했습니다." });
+    setFiles([]);
+    setMsg({ ok: true, text: `'${j.title ?? "교회소식"}'에 ${j.count ?? 0}개 소식을 분석해 올렸습니다.` });
+    onDone();
+  }
+
+  return (
+    <form onSubmit={submit} className="mb-6 space-y-3 rounded-2xl bg-white p-6">
+      <p className="text-sm font-medium text-navy">주보 이미지로 교회소식 자동 올리기</p>
+      <div className="flex flex-wrap items-end gap-3">
+        <label className="block">
+          <span className="mb-1 block text-xs text-navy/60">주보 날짜</span>
+          <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={input} required />
+        </label>
+        <label className="min-w-[220px] flex-1 block">
+          <span className="mb-1 block text-xs text-navy/60">주보 이미지 (여러 장 가능)</span>
+          <input type="file" accept="image/*" multiple onChange={(e) => setFiles([...(e.target.files ?? [])])} className={input} />
+        </label>
+        <button disabled={busy} className="btn rounded-xl bg-navy px-5 py-2.5 text-sm text-white disabled:opacity-50">
+          {busy ? "분석 중…" : "주보 분석 후 올리기"}
+        </button>
+      </div>
+      {msg && <p className={`text-sm ${msg.ok ? "text-[#3fa58a]" : "text-red-600"}`}>{msg.text}</p>}
+    </form>
   );
 }
 
