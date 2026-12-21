@@ -11,6 +11,7 @@ const CATS = [
   ["choir", "찬양대", "/info/choir"],
   ["team", "찬양팀", "/info/praise"],
   ["event", "특별행사", "/info/event"],
+  ["lecture", "초청강의", "/info/lecture"],
 ] as const;
 type Cat = (typeof CATS)[number][0];
 const catOf = (t: string): Cat => {
@@ -19,6 +20,7 @@ const catOf = (t: string): Cat => {
   if (c === "찬양대") return "choir";
   if (c === "금요기도회") return "friday";
   if (c === "특별행사") return "event";
+  if (c === "초청강의") return "lecture";
   return "sermon";
 };
 
