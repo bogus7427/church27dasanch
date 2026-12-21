@@ -194,9 +194,12 @@ function Crud({ cfg }: { cfg: TableCfg }) {
         <p className="text-navy/60">
           {cfg.label} <b className="text-navy">{rows.length}</b>개
         </p>
-        <button onClick={() => setEditing(blank())} className="btn rounded-full bg-gold px-5 py-1.5 text-white hover:bg-navy">
-          + 업로드
-        </button>
+        {/* 소식은 주보 이미지 분석으로 올리므로 직접 업로드 버튼 없음 */}
+        {cfg.table !== "news" && (
+          <button onClick={() => setEditing(blank())} className="btn rounded-full bg-gold px-5 py-1.5 text-white hover:bg-navy">
+            + 업로드
+          </button>
+        )}
       </div>
       {err && <p className="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600">{err}</p>}
       {cfg.table === "news" && <NewsFromBulletin onDone={load} />}
