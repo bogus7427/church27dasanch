@@ -56,11 +56,11 @@ export const YOUTUBE_CHANNEL_URL = `https://www.youtube.com/channel/${YOUTUBE_CH
 /** 유튜브 채널 공개 RSS 에서 최신 영상(최대 15개) 가져오기 - API 키 불필요 */
 export async function getChannelVideos() {
   "use cache";
-  cacheLife("hours");
   try {
     const res = await fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${YOUTUBE_CHANNEL_ID}`);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const xml = await res.text();
+    cacheLife("hours"); // 성공: 1시간마다 새로 확인
     return [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].map((m, i) => {
       const e = m[1];
       const pick = (re: RegExp) => e.match(re)?.[1] ?? "";
@@ -80,6 +80,7 @@ export async function getChannelVideos() {
     });
   } catch (err) {
     console.error("[youtube]", err);
+    cacheLife("minutes"); // 실패(유튜브 일시 오류): 빈 목록을 오래 두지 않고 1분 뒤 다시 시도
     return [] as Sermon[];
   }
 }
