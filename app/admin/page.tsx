@@ -100,7 +100,7 @@ export default function AdminPage() {
   const groups: { h: string; tabs: [Tab, string][] }[] = [
     { h: "매주 올리기", tabs: [["bulletin", "주보 올리기"], ["sermons", "설교"], ["news", "소식"], ["posts", "게시판"]] },
     { h: "사진", tabs: [["photos", "다산앨범 사진"]] },
-    { h: "홈페이지 글", tabs: [["texts", "메인 문구"], ["greet", "인사말"], ["worships", "예배시간"]] },
+    { h: "홈페이지 글", tabs: [["texts", "메인 문구"], ["events", "주요 행사"], ["greet", "인사말"], ["worships", "예배시간"]] },
     { h: "회원·댓글", tabs: [["members", "회원"], ["comments", "댓글"]] },
     { h: "설정", tabs: [["settings", "SNS 주소"]] },
   ];
@@ -133,7 +133,9 @@ export default function AdminPage() {
         {tab === "bulletin" ? (
           <BulletinUpload />
         ) : tab === "texts" ? (
-          <HomeTexts key="home" items={HOME_TEXTS} prefix="home_" note="메인 화면의 인사 글·올해 표어·실천사항·주요 행사, 예배안내의 주중 모임입니다. 여러 칸은 | 로 나눕니다." />
+          <HomeTexts key="home" items={HOME_TEXTS.filter((t) => t.key !== "home_events" && t.key !== "home_events_title")} prefix="home_" note="메인 화면의 인사 글·올해 표어·실천사항, 예배안내의 주중 모임입니다. 여러 칸은 | 로 나눕니다. (주요 행사는 ‘주요 행사’ 메뉴에서)" />
+        ) : tab === "events" ? (
+          <EventsAdmin />
         ) : tab === "greet" ? (
           <HomeTexts key="greet" items={GREET_TEXTS} prefix="greet_" note="교회소개 > 인사말 페이지의 글입니다." />
         ) : tab === "settings" ? (
@@ -646,6 +648,174 @@ function HomeTexts({ items, prefix, note }: { items: readonly TextItem[]; prefix
       </button>
       {msg && <p className={`text-sm ${msg.ok ? "text-[#3fa58a]" : "text-red-600"}`}>{msg.text}</p>}
     </form>
+  );
+}
+
+// ─── 주요 행사 (site_settings 의 home_events: "날짜 | 행사 이름 | 설명" 줄들) ──────────
+type EventRow = { date: string; title: string; desc: string };
+const EV_KEY = "home_events";
+const EV_TITLE_KEY = "home_events_title";
+const clean = (v: string) => v.replace(/\|/g, "/").replace(/\s*\n\s*/g, " ").trim(); // 구분자 | 와 줄바꿈 제거
+
+function EventsAdmin() {
+  const [rows, setRows] = useState<EventRow[]>([]);
+  const [title, setTitle] = useState("");
+  const [savedTitle, setSavedTitle] = useState("");
+  const [editing, setEditing] = useState<number | "new" | null>(null);
+  const [form, setForm] = useState<EventRow>({ date: "", title: "", desc: "" });
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    supabase
+      .from("site_settings")
+      .select("key,value")
+      .in("key", [EV_KEY, EV_TITLE_KEY])
+      .then(({ data }) => {
+        const got = Object.fromEntries((data ?? []).map((r) => [r.key, r.value ?? ""]));
+        setRows(
+          (got[EV_KEY] ?? "")
+            .split(/\r?\n/)
+            .map((l: string) => l.split("|").map((c) => c.trim()))
+            .filter((r: string[]) => r[0] || r[1])
+            .map(([date = "", t = "", desc = ""]: string[]) => ({ date, title: t, desc })),
+        );
+        setTitle(got[EV_TITLE_KEY] ?? "");
+        setSavedTitle(got[EV_TITLE_KEY] ?? "");
+      });
+  }, []);
+
+  async function persist(next: EventRow[], nextTitle: string, okText: string) {
+    setBusy(true);
+    const now = new Date().toISOString();
+    const value = next.map((r) => [r.date, r.title, r.desc].map(clean).join(" | ")).join("\n");
+    const { error } = await supabase.from("site_settings").upsert([
+      { key: EV_KEY, label: "주요 행사", value, updated_at: now },
+      { key: EV_TITLE_KEY, label: "주요 행사 제목", value: nextTitle.trim(), updated_at: now },
+    ]);
+    setBusy(false);
+    if (error) return setMsg({ ok: false, text: error.message }), false;
+    setRows(next);
+    setSavedTitle(nextTitle.trim());
+    setMsg({ ok: true, text: `${okText} 홈페이지에 1분 안에 반영됩니다.` });
+    return true;
+  }
+
+  function startEdit(i: number | "new") {
+    setEditing(i);
+    setForm(i === "new" ? { date: "", title: "", desc: "" } : rows[i]);
+    setMsg(null);
+  }
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!form.title.trim()) return setMsg({ ok: false, text: "행사 이름을 입력해 주세요." });
+    const row = { date: clean(form.date), title: clean(form.title), desc: clean(form.desc) };
+    const next = editing === "new" ? [...rows, row] : rows.map((r, i) => (i === editing ? row : r));
+    if (await persist(next, savedTitle, editing === "new" ? "행사를 추가했습니다." : "행사를 수정했습니다.")) setEditing(null);
+  }
+
+  async function remove(i: number) {
+    if (!confirm(`‘${rows[i].title}’ 행사를 삭제할까요?`)) return;
+    if (editing !== null) setEditing(null);
+    await persist(rows.filter((_, j) => j !== i), savedTitle, "행사를 삭제했습니다.");
+  }
+
+  async function move(i: number, d: -1 | 1) {
+    const j = i + d;
+    if (j < 0 || j >= rows.length) return;
+    const next = [...rows];
+    [next[i], next[j]] = [next[j], next[i]];
+    await persist(next, savedTitle, "순서를 바꿨습니다.");
+  }
+
+  const evForm = (
+    <form onSubmit={submit} className="space-y-3 rounded-2xl border-2 border-navy/10 bg-cream/50 p-5">
+      <div className="grid gap-3 sm:grid-cols-[180px_1fr]">
+        <label className="block">
+          <span className="mb-1.5 block text-sm text-navy/60">날짜</span>
+          <input className={input} placeholder="예: 4월 10일, 2027년 5월" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} />
+        </label>
+        <label className="block">
+          <span className="mb-1.5 block text-sm text-navy/60">행사 이름 *</span>
+          <input className={input} placeholder="예: 120주년 임직식" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} required />
+        </label>
+      </div>
+      <label className="block">
+        <span className="mb-1.5 block text-sm text-navy/60">설명</span>
+        <input className={input} placeholder="예: 교회 설립 120주년을 기념하는 임직 감사예배" value={form.desc} onChange={(e) => setForm({ ...form, desc: e.target.value })} />
+      </label>
+      <div className="flex gap-2">
+        <button disabled={busy} className="btn rounded-full bg-navy px-5 py-2 text-white disabled:opacity-50">
+          {busy ? "저장 중…" : editing === "new" ? "추가" : "수정 저장"}
+        </button>
+        <button type="button" onClick={() => setEditing(null)} className="btn rounded-full bg-white px-5 py-2 text-navy">
+          취소
+        </button>
+      </div>
+    </form>
+  );
+
+  return (
+    <div className="max-w-3xl space-y-6 rounded-2xl bg-white p-8">
+      <p className="text-sm text-navy/60">메인 화면 ‘교회 소식’ 위에 카드로 보입니다. 행사가 하나도 없으면 그 칸은 숨겨집니다.</p>
+
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          persist(rows, title, "제목을 저장했습니다.");
+        }}
+        className="flex flex-wrap items-end gap-2"
+      >
+        <label className="block min-w-60 flex-1">
+          <span className="mb-1.5 block text-sm text-navy/60">주요 행사 제목</span>
+          <input className={input} placeholder="예: 교회 설립 120주년 주요 행사" value={title} onChange={(e) => setTitle(e.target.value)} />
+        </label>
+        <button disabled={busy || title.trim() === savedTitle} className="btn rounded-full bg-navy px-5 py-2.5 text-white disabled:opacity-40">
+          제목 저장
+        </button>
+      </form>
+
+      <ul className="space-y-3">
+        {rows.length === 0 && <li className="rounded-xl bg-cream/50 py-8 text-center text-navy/40">등록된 행사가 없습니다.</li>}
+        {rows.map((r, i) =>
+          editing === i ? (
+            <li key={i}>{evForm}</li>
+          ) : (
+            <li key={i} className="flex flex-wrap items-center gap-3 rounded-xl border border-navy/10 px-5 py-4">
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-bold text-gold">{r.date || "날짜 없음"}</p>
+                <p className="text-lg font-bold text-navy">{r.title}</p>
+                {r.desc && <p className="text-sm text-navy/60">{r.desc}</p>}
+              </div>
+              <div className="flex shrink-0 gap-1.5">
+                <button onClick={() => move(i, -1)} disabled={busy || i === 0} aria-label="위로" className="rounded-full bg-navy/5 px-2.5 py-1.5 text-sm text-navy disabled:opacity-30">
+                  ↑
+                </button>
+                <button onClick={() => move(i, 1)} disabled={busy || i === rows.length - 1} aria-label="아래로" className="rounded-full bg-navy/5 px-2.5 py-1.5 text-sm text-navy disabled:opacity-30">
+                  ↓
+                </button>
+                <button onClick={() => startEdit(i)} disabled={busy} className="btn rounded-full bg-navy px-4 py-1.5 text-sm text-white">
+                  수정
+                </button>
+                <button onClick={() => remove(i)} disabled={busy} className="btn rounded-full bg-red-50 px-4 py-1.5 text-sm text-red-600 hover:bg-red-100">
+                  삭제
+                </button>
+              </div>
+            </li>
+          ),
+        )}
+      </ul>
+
+      {editing === "new" ? (
+        evForm
+      ) : (
+        <button onClick={() => startEdit("new")} className="btn rounded-full bg-gold px-6 py-2.5 text-white">
+          + 행사 추가
+        </button>
+      )}
+      {msg && <p className={`text-sm ${msg.ok ? "text-[#3fa58a]" : "text-red-600"}`}>{msg.text}</p>}
+    </div>
   );
 }
 

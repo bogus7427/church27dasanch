@@ -75,6 +75,11 @@ export default async function Home() {
   ]);
   const saved = await getSiteTexts();
   const text = (k: TextKey) => pickText(saved, k);
+  // 주요 행사: "날짜 | 행사 이름 | 설명" 줄 (날짜는 비어도 됨)
+  const events = text("home_events")
+    .split(/\r?\n/)
+    .map((l) => l.split("|").map((c) => c.trim()))
+    .filter((r) => r[1]);
   // 주보에서 자동으로 읽은 암송말씀이 더 최신이면 그것, 아니면 lib/weekly.ts
   const memory = autoMemory && autoMemory.date.slice(0, 10) >= WEEKLY.date ? autoMemory : WEEKLY;
   // 이번 주 말씀: DB(주보로 입력한 설교)와 유튜브 최신 주일 오전 영상 중 더 최근 것
@@ -266,6 +271,25 @@ export default async function Home() {
           </div>
         </div>
       </section>
+
+      {/* 주요 행사: 관리자 > 주요 행사 에서 관리 (없으면 숨김) */}
+      {events.length > 0 && (
+        <section id="events" className="scroll-mt-20 px-5 pt-28">
+          <div className="mx-auto max-w-6xl">
+            <p className="text-center text-sm font-bold uppercase tracking-[0.3em] text-gold">Events</p>
+            <h2 className="mt-3 text-center text-4xl font-extrabold tracking-tight text-navy md:text-5xl">{text("home_events_title") || "주요 행사"}</h2>
+            <div className="mt-12 grid gap-6 md:grid-cols-2">
+              {events.map(([d, t, s = ""], i) => (
+                <div key={i} className="reveal rounded-3xl border border-navy/10 bg-white p-8 shadow-sm">
+                  {d && <p className="font-bold text-gold">{d}</p>}
+                  <p className="mt-2 text-2xl font-extrabold text-navy">{t}</p>
+                  {s && <p className="mt-2 text-navy/60">{s}</p>}
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       <section id="news" className="scroll-mt-20 px-5 py-28">
         <Heading title="교회 소식" desc="다산교회의 새로운 이야기" />
