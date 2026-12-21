@@ -26,7 +26,20 @@ export async function syncYoutube() {
   for (const v of await getChannelVideos()) {
     const cat = classify(v.title);
     const yt = youtubeId(v.video_url);
-    if (!cat || !yt) continue;
+    if (!yt) continue;
+    // 주일 오전예배 영상: 그날 설교(sermons)에 영상 주소를 저장 → 유튜브 피드가 오류여도 계속 보임
+    if (!cat && /주일\s*오전|오전\s*예배/.test(v.title)) {
+      const { date } = parse(v.title, v.preached_at);
+      const { data: s } = await db.from("sermons").select("id,video_url").eq("preached_at", date).limit(1).maybeSingle();
+      if (s?.video_url) continue; // 이미 있음
+      const { error } = s
+        ? await db.from("sermons").update({ video_url: v.video_url }).eq("id", s.id)
+        : await db.from("sermons").insert({ title: "주일 오전예배 말씀", preacher: "김준영 목사", preached_at: date, video_url: v.video_url });
+      if (error) return { error: error.message, added };
+      added.push(`주일설교 영상: ${date}`);
+      continue;
+    }
+    if (!cat) continue;
     const { data: dup } = await db.from("posts").select("id").ilike("content", `%${yt}%`).limit(1);
     if (dup?.length) continue;
     const { date, title } = parse(v.title, v.preached_at);
