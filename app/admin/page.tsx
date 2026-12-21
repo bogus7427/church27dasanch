@@ -195,7 +195,7 @@ function Crud({ cfg }: { cfg: TableCfg }) {
           {cfg.label} <b className="text-navy">{rows.length}</b>개
         </p>
         <button onClick={() => setEditing(blank())} className="btn rounded-full bg-gold px-5 py-1.5 text-white hover:bg-navy">
-          + 새로 추가
+          + 업로드
         </button>
       </div>
       {err && <p className="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600">{err}</p>}
@@ -543,6 +543,49 @@ function BulletinUpload() {
   const [files, setFiles] = useState<File[]>([]);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [list, setList] = useState<{ id: number; title: string; content: string | null; created_at: string }[]>([]);
+  const [editing, setEditing] = useState<{ id: number; title: string; created_at: string } | null>(null);
+
+  const loadList = useCallback(async () => {
+    const { data } = await supabase
+      .from("posts")
+      .select("id,title,content,created_at")
+      .eq("category", "주보")
+      .order("created_at", { ascending: false })
+      .limit(30);
+    setList(data ?? []);
+  }, []);
+
+  useEffect(() => {
+    loadList();
+  }, [loadList]);
+
+  async function saveEdit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!editing) return;
+    const { error } = await supabase
+      .from("posts")
+      .update({ title: editing.title.trim(), created_at: `${editing.created_at.slice(0, 10)}T00:00:00+00:00` })
+      .eq("id", editing.id);
+    if (error) return setMsg({ ok: false, text: error.message });
+    setEditing(null);
+    setMsg({ ok: true, text: "주보 정보를 수정했습니다." });
+    loadList();
+  }
+
+  async function removeBulletin(item: { id: number; title: string; content: string | null }) {
+    if (!confirm(`'${item.title}' 주보를 삭제할까요?`)) return;
+    const { error } = await supabase.from("posts").delete().eq("id", item.id);
+    if (error) return setMsg({ ok: false, text: error.message });
+    const marker = "/storage/v1/object/public/bulletin/";
+    const paths = (item.content ?? "")
+      .split("\n")
+      .map((u) => (u.includes(marker) ? u.split(marker)[1] : ""))
+      .filter(Boolean);
+    if (paths.length) await supabase.storage.from("bulletin").remove(paths);
+    setMsg({ ok: true, text: "주보를 삭제했습니다." });
+    loadList();
+  }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -567,6 +610,7 @@ function BulletinUpload() {
     setBusy(false);
     if (!res.ok) return setMsg({ ok: false, text: j.error ?? "올리지 못했습니다." });
     setFiles([]);
+    loadList();
     const i = j.sync?.info;
     setMsg(
       i?.title || i?.memory
@@ -576,7 +620,8 @@ function BulletinUpload() {
   }
 
   return (
-    <form onSubmit={submit} className="max-w-xl space-y-4 rounded-2xl bg-white p-8">
+    <>
+      <form onSubmit={submit} className="max-w-xl space-y-4 rounded-2xl bg-white p-8">
       <p className="text-sm text-navy/60">
         주보 사진(앞·뒷면)을 올리면 주보 메뉴에 올라가고, 설교 제목·본문·암송말씀을 자동으로 읽어 메인 화면에 바로 반영합니다.
       </p>
@@ -600,6 +645,71 @@ function BulletinUpload() {
       </button>
       {msg && <p className={`text-sm ${msg.ok ? "text-[#3fa58a]" : "text-red-600"}`}>{msg.text}</p>}
     </form>
+
+    <div className="mt-8 max-w-2xl space-y-4">
+      <p className="text-navy/60">
+        올라간 주보 <b className="text-navy">{list.length}</b>개
+      </p>
+      <div className="overflow-x-auto rounded-2xl bg-white">
+        <table className="w-full text-left text-sm">
+          <thead className="border-b border-navy/10 text-navy/50">
+            <tr>
+              <th className="px-4 py-3 font-normal">제목</th>
+              <th className="px-4 py-3 font-normal">날짜</th>
+              <th className="w-32 px-4 py-3" />
+            </tr>
+          </thead>
+          <tbody>
+            {list.map((b) => (
+              <tr key={b.id} className="border-b border-navy/5 last:border-0 hover:bg-cream/40">
+                <td className="px-4 py-3 text-navy">{b.title}</td>
+                <td className="px-4 py-3 text-navy/60">{b.created_at.slice(0, 10)}</td>
+                <td className="whitespace-nowrap px-4 py-3 text-right">
+                  <button
+                    type="button"
+                    onClick={() => setEditing({ id: b.id, title: b.title, created_at: b.created_at.slice(0, 10) })}
+                    className="mr-3 text-navy/60 hover:text-navy"
+                  >
+                    수정
+                  </button>
+                  <button type="button" onClick={() => removeBulletin(b)} className="text-red-400 hover:text-red-600">
+                    삭제
+                  </button>
+                </td>
+              </tr>
+            ))}
+            {list.length === 0 && (
+              <tr>
+                <td colSpan={3} className="px-4 py-8 text-center text-navy/40">
+                  올라간 주보가 없습니다.
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+
+      {editing && (
+        <form onSubmit={saveEdit} className="space-y-4 rounded-2xl bg-white p-6 shadow-sm">
+          <h3 className="text-lg font-medium text-navy">주보 수정</h3>
+          <label className="block">
+            <span className="mb-1.5 block text-sm text-navy/60">제목</span>
+            <input className={input} required value={editing.title} onChange={(e) => setEditing({ ...editing, title: e.target.value })} />
+          </label>
+          <label className="block">
+            <span className="mb-1.5 block text-sm text-navy/60">날짜</span>
+            <input type="date" className={input} required value={editing.created_at} onChange={(e) => setEditing({ ...editing, created_at: e.target.value })} />
+          </label>
+          <div className="flex gap-2">
+            <button className="btn rounded-xl bg-navy px-6 py-2 text-white">저장</button>
+            <button type="button" onClick={() => setEditing(null)} className="btn rounded-xl bg-navy/5 px-6 py-2 text-navy hover:bg-navy/10">
+              취소
+            </button>
+          </div>
+        </form>
+      )}
+    </div>
+  </>
   );
 }
 
@@ -819,51 +929,157 @@ function EventsAdmin() {
   );
 }
 
+type SettingRow = { key: string; label: string; value: string };
+
 function Settings() {
-  const [vals, setVals] = useState<Record<string, string>>({});
+  const [rows, setRows] = useState<SettingRow[]>([]);
+  const [editing, setEditing] = useState<(SettingRow & { isNew?: boolean }) | null>(null);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
 
-  useEffect(() => {
-    supabase
-      .from("site_settings")
-      .select("key,value")
-      .then(({ data }) => setVals(Object.fromEntries((data ?? []).map((r) => [r.key, r.value ?? ""]))));
+  const load = useCallback(async () => {
+    const { data } = await supabase.from("site_settings").select("key,label,value").order("key");
+    const dbMap = new Map((data ?? []).map((r) => [r.key, { key: r.key, label: r.label ?? r.key, value: r.value ?? "" }]));
+    // 기본 SNS 항목은 DB에 없어도 목록에 표시
+    for (const [key, label] of SNS_KEYS) {
+      if (!dbMap.has(key)) dbMap.set(key, { key, label, value: "" });
+    }
+    setRows(Array.from(dbMap.values()));
   }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
-    for (const [k, l] of SNS_KEYS) {
-      const v = (vals[k] ?? "").trim();
-      if (v && !/^https?:\/\//.test(v)) return setMsg({ ok: false, text: `${l} 주소는 https:// 로 시작해야 합니다.` });
+    if (!editing) return;
+    const key = editing.key.trim();
+    const label = editing.label.trim() || key;
+    const value = editing.value.trim();
+    if (!key) return setMsg({ ok: false, text: "설정 키(key)를 입력해 주세요." });
+    if (SNS_KEYS.some(([k]) => k === key) && value && !/^https?:\/\//.test(value)) {
+      return setMsg({ ok: false, text: `${label} 주소는 https:// 로 시작해야 합니다.` });
     }
     setBusy(true);
-    const rows = SNS_KEYS.map(([key, label]) => ({ key, label, value: (vals[key] ?? "").trim(), updated_at: new Date().toISOString() }));
-    const { error } = await supabase.from("site_settings").upsert(rows);
+    const { error } = await supabase
+      .from("site_settings")
+      .upsert({ key, label, value, updated_at: new Date().toISOString() });
     setBusy(false);
-    setMsg(error ? { ok: false, text: error.message } : { ok: true, text: "저장했습니다. 화면 위쪽 SNS 아이콘에 바로 반영됩니다." });
+    if (error) return setMsg({ ok: false, text: error.message });
+    setMsg({ ok: true, text: editing.isNew ? "새 설정을 업로드했습니다." : "설정을 수정했습니다." });
+    setEditing(null);
+    load();
+  }
+
+  async function remove(row: SettingRow) {
+    if (!confirm(`'${row.label}' 설정을 삭제할까요?`)) return;
+    const { error } = await supabase.from("site_settings").delete().eq("key", row.key);
+    if (error) return setMsg({ ok: false, text: error.message });
+    setMsg({ ok: true, text: "삭제했습니다." });
+    load();
   }
 
   return (
-    <form onSubmit={save} className="max-w-xl space-y-4 rounded-2xl bg-white p-8">
-      <p className="text-sm text-navy/60">주소를 비워두면 그 아이콘은 화면에 표시되지 않습니다.</p>
-      {SNS_KEYS.map(([k, l, ph]) => (
-        <label key={k} className="block">
-          <span className="mb-1.5 block text-sm text-navy/60">{l}</span>
-          <input
-            className={input}
-            type="url"
-            placeholder={ph}
-            value={vals[k] ?? ""}
-            onChange={(e) => setVals((v) => ({ ...v, [k]: e.target.value }))}
-          />
-        </label>
-      ))}
+    <div className="space-y-4">
+      <div className="flex items-center justify-between">
+        <p className="text-sm text-navy/60">주소를 비워두면 해당 아이콘은 화면에 표시되지 않습니다.</p>
+        <button
+          type="button"
+          onClick={() => {
+            setMsg(null);
+            setEditing({ key: "", label: "", value: "", isNew: true });
+          }}
+          className="btn rounded-full bg-gold px-5 py-1.5 text-white hover:bg-navy"
+        >
+          + 업로드
+        </button>
+      </div>
+
       {msg && <p className={`rounded-lg px-4 py-3 text-sm ${msg.ok ? "bg-green-50 text-green-700" : "bg-red-50 text-red-600"}`}>{msg.text}</p>}
-      <button disabled={busy} className="btn rounded-xl bg-navy px-8 py-2.5 text-white disabled:opacity-50">
-        {busy ? "저장 중…" : "저장"}
-      </button>
-    </form>
+
+      <div className="overflow-x-auto rounded-2xl bg-white">
+        <table className="w-full min-w-[540px] text-left text-sm">
+          <thead className="border-b border-navy/10 text-navy/50">
+            <tr>
+              <th className="px-4 py-3 font-normal">항목</th>
+              <th className="px-4 py-3 font-normal">키</th>
+              <th className="px-4 py-3 font-normal">값</th>
+              <th className="w-32 px-4 py-3" />
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.key} className="border-b border-navy/5 last:border-0 hover:bg-cream/40">
+                <td className="px-4 py-3 font-medium text-navy">{r.label}</td>
+                <td className="px-4 py-3 text-navy/50">{r.key}</td>
+                <td className="max-w-xs truncate px-4 py-3 text-navy/80">{r.value || "-"}</td>
+                <td className="whitespace-nowrap px-4 py-3 text-right">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMsg(null);
+                      setEditing({ ...r });
+                    }}
+                    className="mr-3 text-navy/60 hover:text-navy"
+                  >
+                    수정
+                  </button>
+                  <button type="button" onClick={() => remove(r)} className="text-red-400 hover:text-red-600">
+                    삭제
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {editing && (
+        <form onSubmit={save} className="max-w-xl space-y-4 rounded-2xl bg-white p-6 shadow-sm">
+          <h3 className="text-lg font-medium text-navy">{editing.isNew ? "새 설정 업로드" : `${editing.label} 수정`}</h3>
+          {editing.isNew && (
+            <label className="block">
+              <span className="mb-1.5 block text-sm text-navy/60">키 (영문/언더바)</span>
+              <input
+                className={input}
+                required
+                placeholder="예: sns_blog"
+                value={editing.key}
+                onChange={(e) => setEditing({ ...editing, key: e.target.value })}
+              />
+            </label>
+          )}
+          <label className="block">
+            <span className="mb-1.5 block text-sm text-navy/60">이름</span>
+            <input
+              className={input}
+              required
+              placeholder="예: 블로그"
+              value={editing.label}
+              onChange={(e) => setEditing({ ...editing, label: e.target.value })}
+            />
+          </label>
+          <label className="block">
+            <span className="mb-1.5 block text-sm text-navy/60">값</span>
+            <input
+              className={input}
+              placeholder="https://..."
+              value={editing.value}
+              onChange={(e) => setEditing({ ...editing, value: e.target.value })}
+            />
+          </label>
+          <div className="flex gap-2">
+            <button disabled={busy} className="btn rounded-xl bg-navy px-6 py-2 text-white disabled:opacity-50">
+              {busy ? "저장 중…" : "저장"}
+            </button>
+            <button type="button" onClick={() => setEditing(null)} className="btn rounded-xl bg-navy/5 px-6 py-2 text-navy hover:bg-navy/10">
+              취소
+            </button>
+          </div>
+        </form>
+      )}
+    </div>
   );
 }
 
