@@ -14,8 +14,8 @@ const CATS = [
   ["lecture", "초청강의", "/info/lecture"],
 ] as const;
 type Cat = (typeof CATS)[number][0];
-const catOf = (t: string): Cat => {
-  const c = classify(t);
+const catOf = (v: CoverVideo): Cat => {
+  const c = v.category ?? classify(v.title); // 게시판 영상은 그 게시판 분류, 유튜브 영상은 제목으로 분류
   if (c === "찬양팀") return "team";
   if (c === "찬양대") return "choir";
   if (c === "금요기도회") return "friday";
@@ -26,7 +26,7 @@ const catOf = (t: string): Cat => {
 
 export default function VideoTabs({ videos, channelUrl }: { videos: CoverVideo[]; channelUrl: string }) {
   const [cat, setCat] = useState<Cat>("sermon");
-  const list = videos.filter((v) => catOf(v.title) === cat).slice(0, 20); // 최신 20개
+  const list = videos.filter((v) => catOf(v) === cat).slice(0, 20); // 최신 20개
 
   return (
     <>

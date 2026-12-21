@@ -158,19 +158,28 @@ export async function getWeeklyMemory() {
 export async function getBoardVideos() {
   "use cache";
   cacheLife("minutes");
-  const { data, error } = await supabase
-    .from("posts")
-    .select("title,content,created_at")
-    .in("category", ["금요기도회", "찬양대", "찬양팀", "특별행사", "초청강의"])
-    .ilike("content", "%[영상]%")
-    .order("created_at", { ascending: false })
-    .limit(80);
-  if (error) console.error("[supabase]", error.message);
-  return (data ?? []).map((p) => ({
-    title: p.title as string,
-    video_url: (p.content as string).match(/\[영상\]\s*(\S+)/)?.[1] ?? null,
-    preached_at: p.created_at as string,
-  }));
+  // 게시판마다 최신 20개씩 (전체 80개로 자르면 오래된 초청강의 등이 빠짐)
+  const cats = ["금요기도회", "찬양대", "찬양팀", "특별행사", "초청강의"] as const;
+  const results = await Promise.all(
+    cats.map((c) =>
+      supabase
+        .from("posts")
+        .select("title,content,created_at,category")
+        .eq("category", c)
+        .ilike("content", "%[영상]%")
+        .order("created_at", { ascending: false })
+        .limit(20),
+    ),
+  );
+  return results.flatMap(({ data, error }) => {
+    if (error) console.error("[supabase]", error.message);
+    return (data ?? []).map((p) => ({
+      title: p.title as string,
+      video_url: (p.content as string).match(/\[영상\]\s*(\S+)/)?.[1] ?? null,
+      preached_at: p.created_at as string,
+      category: p.category as string, // DASAN TV 탭은 제목 추측이 아니라 이 게시판 분류로
+    }));
+  });
 }
 
 /** 관리자 > 메인 문구·인사말 에서 고친 값 (site_settings 표). 없으면 기본값 */

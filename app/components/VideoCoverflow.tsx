@@ -3,7 +3,7 @@
 /* eslint-disable @next/next/no-img-element */
 import { useRef, useState } from "react";
 
-export type CoverVideo = { yt: string; title: string; date: string };
+export type CoverVideo = { yt: string; title: string; date: string; category?: string };
 
 const bands = ["#7fd0ea", "#c4e38f", "#8fd5bf", "#bfe6f3", "#a9d66b", "#5cc0e0"];
 

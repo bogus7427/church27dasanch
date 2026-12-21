@@ -92,13 +92,14 @@ export default async function Home() {
       : dbWeek;
   // DASAN TV: 유튜브 최신 + 설교 DB + 영상 게시판을 합쳐 최신순 (탭마다 최대 20개)
   const seenYt = new Set<string>();
-  const cover: CoverVideo[] = [...channel, ...dbVideos, ...boardVideos]
+  // 게시판 영상을 먼저 둬서, 같은 영상이면 게시판 분류(탭)가 쓰이게
+  const cover: CoverVideo[] = [...boardVideos, ...channel, ...dbVideos]
     .filter((v) => {
       const id = youtubeId(v.video_url);
       return !!id && !seenYt.has(id) && !!seenYt.add(id);
     })
     .sort((a, b) => b.preached_at.localeCompare(a.preached_at))
-    .map((v) => ({ yt: youtubeId(v.video_url) ?? "", title: v.title, date: fmt(v.preached_at) }))
+    .map((v) => ({ yt: youtubeId(v.video_url) ?? "", title: v.title, date: fmt(v.preached_at), category: "category" in v ? v.category : undefined }))
     .filter((v) => v.yt);
 
   return (
