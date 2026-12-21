@@ -605,17 +605,18 @@ function BulletinUpload() {
     const j = (await res.json().catch(() => ({}))) as {
       error?: string;
       syncFailed?: boolean;
-      sync?: { msg?: string; error?: string; info?: { title?: string; verse?: string; memory?: string; memoryRef?: string } };
+      sync?: { msg?: string; error?: string; info?: { title?: string; verse?: string; memory?: string; memoryRef?: string }; news?: { ok?: boolean; error?: string } };
     };
     setBusy(false);
     if (!res.ok) return setMsg({ ok: false, text: j.error ?? "올리지 못했습니다." });
     setFiles([]);
     loadList();
     const i = j.sync?.info;
+    const newsNote = j.sync?.news?.error ? ` / 주보소식 오류: ${j.sync.news.error}` : j.sync?.news?.ok ? " / 주보소식도 함께 등록되었습니다." : "";
     setMsg(
       i?.title || i?.memory
-        ? { ok: true, text: `주보를 올렸습니다. 읽은 내용 → 설교: ${i.title ?? "-"} (${i.verse ?? "-"}) / 암송말씀: ${i.memory ?? "-"} (${i.memoryRef ?? "-"}). 틀린 글자는 '설교' 탭에서 고쳐주세요.` }
-        : { ok: !j.syncFailed, text: `주보는 올렸습니다. 자동 읽기: ${j.sync?.msg ?? j.sync?.error ?? "결과 없음"}` },
+        ? { ok: true, text: `주보를 올렸습니다. 읽은 내용 → 설교: ${i.title ?? "-"} (${i.verse ?? "-"}) / 암송말씀: ${i.memory ?? "-"} (${i.memoryRef ?? "-"})${newsNote}` }
+        : { ok: !j.syncFailed, text: `주보는 올렸습니다. 자동 읽기: ${j.sync?.msg ?? j.sync?.error ?? "결과 없음"}${newsNote}` },
     );
   }
 

@@ -59,7 +59,6 @@ async function askGemini<T>(key: string, prompt: string, images: Img[]): Promise
  */
 export async function syncBulletinNews(): Promise<Out> {
   const key = process.env.GEMINI_API_KEY;
-  if (!key) return { error: "GEMINI_API_KEY 가 없습니다." };
   const db = getSupabaseAdmin();
   const { data: post } = await db
     .from("posts")
@@ -81,46 +80,40 @@ export async function syncBulletinNews(): Promise<Out> {
     .maybeSingle();
 
   const images = await loadImages(post.content);
-  if (!images.length) return { ok: true, msg: "주보 이미지 없음" };
-
-  const { items = [] } = await askGemini<{ items?: { title?: string; content?: string }[] }>(
-    key,
-    "이것은 한국 교회 주보입니다. 주보의 '교회소식'(광고·알림) 부분에 있는 소식들을 순서대로 모두 찾아 JSON 으로만 답하세요: " +
-      '{"items": [{"title": 소식 제목(짧게, 번호·기호 없이), "content": 소식 내용 전체(주보에 적힌 그대로, 줄바꿈 유지)}]}. ' +
-      "예배 순서, 설교, 헌금자 명단, 봉사자 명단, 성경 암송, 기도 제목, 교우동정(입원·출산·장례 등 개인 소식), 새가족 명단은 넣지 마세요. 교회소식이 없으면 items 는 빈 배열.",
-    images,
-  );
-  // 한 주보 = 소식 글 1개 (홈 화면 목록이 넘치지 않게), 본문에 항목들을 번호로
-  const list = items.filter((i) => i.title?.trim());
-  const [, m, d] = date.split("-").map(Number);
-  const rows = list.length
-    ? [
-        {
-          tag: "주보소식",
-          title: `${m}월 ${d}일 교회소식`,
-          content: list.map((i, n) => `${n + 1}. ${i.title!.trim()}\n${i.content?.trim() ?? ""}`.trim()).join("\n\n"),
-          created_at: `${date}T12:00:00+09:00`,
-        },
-      ]
-    : [];
-  if (!rows.length) {
-    if (existing) {
-      const { error } = await db.from("news").delete().eq("id", existing.id);
-      if (error) return { error: error.message };
-      revalidatePath("/");
-      revalidatePath("/board");
-      return { ok: true, date, updated: 0 };
+  let list: { title?: string; content?: string }[] = [];
+  if (key && images.length) {
+    try {
+      const { items = [] } = await askGemini<{ items?: { title?: string; content?: string }[] }>(
+        key,
+        "이것은 한국 교회 주보입니다. 주보의 '교회소식'(광고·알림) 부분에 있는 소식들을 순서대로 모두 찾아 JSON 으로만 답하세요: " +
+          '{"items": [{"title": 소식 제목(짧게, 번호·기호 없이), "content": 소식 내용 전체(주보에 적힌 그대로, 줄바꿈 유지)}]}. ' +
+          "예배 순서, 설교, 헌금자 명단, 봉사자 명단, 성경 암송, 기도 제목, 교우동정(입원·출산·장례 등 개인 소식), 새가족 명단은 넣지 마세요. 교회소식이 없으면 items 는 빈 배열.",
+        images,
+      );
+      list = items.filter((i) => i.title?.trim());
+    } catch {
+      // AI 읽기 실패 시 아래 기본 주보소식 항목으로 폴백
     }
-    return { ok: true, msg: "교회소식 없음" };
   }
+
+  const [, m, d] = date.split("-").map(Number);
+  const row = {
+    tag: "주보소식",
+    title: `${m}월 ${d}일 교회소식`,
+    content: list.length
+      ? list.map((i, n) => `${n + 1}. ${i.title!.trim()}\n${i.content?.trim() ?? ""}`.trim()).join("\n\n")
+      : `${m}월 ${d}일 주보가 올라왔습니다. 자세한 내용은 이번 주 주보를 확인해 주세요.`,
+    created_at: `${date}T12:00:00+09:00`,
+  };
+
   const { error } = existing
-    ? await db.from("news").update(rows[0]).eq("id", existing.id)
-    : await db.from("news").insert(rows);
+    ? await db.from("news").update(row).eq("id", existing.id)
+    : await db.from("news").insert([row]);
   if (error) return { error: error.message };
   revalidatePath("/");
   revalidatePath("/board");
   revalidatePath("/info/bulletin");
-  return { ok: true, date, [existing ? "updated" : "added"]: list.length };
+  return { ok: true, date, [existing ? "updated" : "added"]: list.length || 1 };
 }
 
 async function syncSermon(): Promise<Out> {
