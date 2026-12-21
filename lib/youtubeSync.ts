@@ -1,7 +1,8 @@
 import "server-only";
 import { revalidatePath } from "next/cache";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
-import { getChannelVideos, youtubeId } from "@/lib/queries";
+import { getChannelVideos, youtubeId, YOUTUBE_CHANNEL_ID } from "@/lib/queries";
+import { getChannelPageVideos } from "@/lib/youtubeChannelPage";
 import { classify, praiseTeam } from "@/lib/classifyVideo";
 
 /** "다산교회2026 11 29 헤세드 찬양대 찬양" → 날짜 "2026-11-29", 제목 "헤세드 찬양대 찬양" */
@@ -23,7 +24,21 @@ function parse(raw: string, published: string) {
 export async function syncYoutube() {
   const db = getSupabaseAdmin();
   const added: string[] = [];
-  for (const v of await getChannelVideos()) {
+  // RSS(최신 15개) + 채널 동영상 페이지(약 30개)를 합쳐서 확인 → 하루에 많이 올려도 빠지지 않게
+  const rss = await getChannelVideos();
+  const page = await getChannelPageVideos(YOUTUBE_CHANNEL_ID).catch((e) => {
+    console.error("[youtube page]", e);
+    return [];
+  });
+  const rssIds = new Set(rss.map((v) => youtubeId(v.video_url)));
+  const now = new Date().toISOString(); // 제목에 날짜가 없을 때만 쓰임
+  const videos = [
+    ...rss,
+    ...page
+      .filter((p) => !rssIds.has(p.yt))
+      .map((p) => ({ title: p.title, video_url: `https://www.youtube.com/watch?v=${p.yt}`, preached_at: now })),
+  ];
+  for (const v of videos) {
     const cat = classify(v.title);
     const yt = youtubeId(v.video_url);
     if (!yt) continue;
@@ -57,5 +72,5 @@ export async function syncYoutube() {
     added.push(`${cat}: ${title}`);
   }
   if (added.length) revalidatePath("/", "layout");
-  return { ok: true, added };
+  return { ok: true, checked: videos.length, fromRss: rss.length, fromPage: page.length, added };
 }
