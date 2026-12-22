@@ -200,6 +200,7 @@ function Crud({ cfg }: { cfg: TableCfg }) {
       </div>
       {err && <p className="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600">{err}</p>}
       {cfg.table === "news" && <NewsFromBulletin onDone={load} />}
+      {cfg.table === "photos" && <PhotosBulk albums={[...new Set(rows.map((r) => String(r.album ?? "")).filter(Boolean))]} onDone={load} />}
 
       <div className="overflow-x-auto rounded-2xl bg-white">
         <table className="w-full min-w-[640px] text-left text-sm">
@@ -304,6 +305,95 @@ function NewsFromBulletin({ onDone }: { onDone: () => void }) {
         </label>
         <button disabled={busy} className="btn rounded-xl bg-navy px-5 py-2.5 text-sm text-white disabled:opacity-50">
           {busy ? "분석 중…" : "주보 분석 후 올리기"}
+        </button>
+      </div>
+      {msg && <p className={`text-sm ${msg.ok ? "text-[#3fa58a]" : "text-red-600"}`}>{msg.text}</p>}
+    </form>
+  );
+}
+
+// 다산앨범: 사진 여러 장을 한 번에 올리기
+function PhotosBulk({ albums, onDone }: { albums: string[]; onDone: () => void }) {
+  const [files, setFiles] = useState<File[]>([]);
+  const [album, setAlbum] = useState("");
+  const [title, setTitle] = useState("");
+  const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [inputKey, setInputKey] = useState(0);
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!files.length) return setMsg({ ok: false, text: "사진을 골라주세요." });
+    if (!album.trim()) return setMsg({ ok: false, text: "앨범 이름을 적어주세요." });
+    setBusy(true);
+    let done = 0;
+    const failed: string[] = [];
+    for (const original of files) {
+      setMsg({ ok: true, text: `올리는 중… ${done + failed.length + 1} / ${files.length}` });
+      try {
+        const file = await shrinkImage(original);
+        const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
+        const path = `${date}/${crypto.randomUUID()}.${ext}`;
+        const { error: upErr } = await supabase.storage.from("photos").upload(path, file, { contentType: file.type });
+        if (upErr) throw upErr;
+        const { data: pub } = supabase.storage.from("photos").getPublicUrl(path);
+        const { error } = await supabase.from("photos").insert({
+          image_url: pub.publicUrl,
+          title: title.trim() || album.trim(),
+          album: album.trim(),
+          taken_at: date,
+          featured: false,
+        });
+        if (error) {
+          await supabase.storage.from("photos").remove([path]);
+          throw error;
+        }
+        done++;
+      } catch {
+        failed.push(original.name);
+      }
+    }
+    setBusy(false);
+    setFiles([]);
+    setInputKey((k) => k + 1);
+    setMsg(
+      failed.length
+        ? { ok: false, text: `${done}장 올렸고, ${failed.length}장은 실패했습니다: ${failed.join(", ")}` }
+        : { ok: true, text: `사진 ${done}장을 올렸습니다.` },
+    );
+    onDone();
+  }
+
+  return (
+    <form onSubmit={submit} className="mb-6 space-y-3 rounded-2xl bg-white p-6">
+      <p className="text-sm font-medium text-navy">사진 여러 장 한꺼번에 올리기</p>
+      <div className="grid gap-3 sm:grid-cols-3">
+        <label className="block">
+          <span className="mb-1 block text-xs text-navy/60">앨범 이름 *</span>
+          <input list="album-names" value={album} onChange={(e) => setAlbum(e.target.value)} className={input} placeholder="예: 2026 성탄절" />
+          <datalist id="album-names">
+            {albums.map((a) => (
+              <option key={a} value={a} />
+            ))}
+          </datalist>
+        </label>
+        <label className="block">
+          <span className="mb-1 block text-xs text-navy/60">제목 (비우면 앨범 이름)</span>
+          <input value={title} onChange={(e) => setTitle(e.target.value)} className={input} />
+        </label>
+        <label className="block">
+          <span className="mb-1 block text-xs text-navy/60">날짜 *</span>
+          <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={input} required />
+        </label>
+      </div>
+      <div className="flex flex-wrap items-end gap-3">
+        <label className="min-w-[220px] flex-1 block">
+          <span className="mb-1 block text-xs text-navy/60">사진 (여러 장 선택 가능 · Ctrl 또는 Shift 누르고 클릭)</span>
+          <input key={inputKey} type="file" accept="image/*" multiple onChange={(e) => setFiles([...(e.target.files ?? [])])} className={input} />
+        </label>
+        <button disabled={busy} className="btn rounded-xl bg-navy px-5 py-2.5 text-sm text-white disabled:opacity-50">
+          {busy ? "올리는 중…" : files.length ? `${files.length}장 올리기` : "올리기"}
         </button>
       </div>
       {msg && <p className={`text-sm ${msg.ok ? "text-[#3fa58a]" : "text-red-600"}`}>{msg.text}</p>}
