@@ -2,7 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { shrinkImage } from "@/lib/shrinkImage";
 import { GREET_TEXTS, HOME_TEXTS } from "@/lib/siteTexts";
@@ -156,12 +156,27 @@ export default function AdminPage() {
 function Crud({ cfg }: { cfg: TableCfg }) {
   const [rows, setRows] = useState<Row[]>([]);
   const [editing, setEditing] = useState<Row | null>(null); // id 가 "new" 면 새로 추가
+  const [editingGroup, setEditingGroup] = useState<Row[] | null>(null); // 다산앨범: 묶음 전체 수정
   const [err, setErr] = useState("");
 
   const load = useCallback(async () => {
-    const { data, error } = await supabase.from(cfg.table).select("*").order(cfg.order.col, { ascending: cfg.order.asc });
-    if (error) setErr(error.message);
-    setRows((data as Row[]) ?? []);
+    // Supabase 는 한 번에 최대 1000줄 → 나눠서 전부 읽기
+    const all: Row[] = [];
+    for (let from = 0; ; from += 1000) {
+      const { data, error } = await supabase
+        .from(cfg.table)
+        .select("*")
+        .order(cfg.order.col, { ascending: cfg.order.asc })
+        .order("id", { ascending: true })
+        .range(from, from + 999);
+      if (error) {
+        setErr(error.message);
+        break;
+      }
+      all.push(...((data as Row[]) ?? []));
+      if (!data || data.length < 1000) break;
+    }
+    setRows(all);
   }, [cfg]);
 
   useEffect(() => {
@@ -175,24 +190,40 @@ function Crud({ cfg }: { cfg: TableCfg }) {
     ),
   });
 
-  async function remove(r: Row) {
-    if (!confirm("정말 삭제할까요? 되돌릴 수 없습니다.")) return;
-    const { error } = await supabase.from(cfg.table).delete().eq("id", r.id);
-    if (error) return setErr(error.message);
-    // 직접 올린 사진이면 저장소에서도 삭제
-    const url = String(r.image_url ?? "");
+  async function remove(list: Row[]) {
+    const what = list.length > 1 ? `'${list[0].title}' 사진 ${list.length}장을 모두` : "정말";
+    if (!confirm(`${what} 삭제할까요? 되돌릴 수 없습니다.`)) return;
+    setErr("");
     const marker = "/storage/v1/object/public/photos/";
-    if (url.includes(marker)) await supabase.storage.from("photos").remove([url.split(marker)[1]]);
+    for (let i = 0; i < list.length; i += 100) {
+      const part = list.slice(i, i + 100);
+      const { error } = await supabase.from(cfg.table).delete().in("id", part.map((r) => r.id));
+      if (error) {
+        setErr(error.message);
+        break;
+      }
+      // 직접 올린 사진이면 저장소에서도 삭제
+      const paths = part.map((r) => String(r.image_url ?? "")).filter((u) => u.includes(marker)).map((u) => u.split(marker)[1]);
+      if (paths.length) await supabase.storage.from("photos").remove(paths);
+    }
     load();
   }
 
+  const isPhotos = cfg.table === "photos";
+  const groups = isPhotos ? groupPhotos(rows) : [];
   const listFields = cfg.fields.filter((f) => f.list);
 
   return (
     <div>
       <div className="mb-4 flex items-center justify-between">
         <p className="text-navy/60">
-          {cfg.label} <b className="text-navy">{rows.length}</b>개
+          {isPhotos && (
+            <>
+              행사 <b className="text-navy">{groups.length}</b>개 ·{" "}
+            </>
+          )}
+          {cfg.label} <b className="text-navy">{rows.length}</b>
+          {isPhotos ? "장" : "개"}
         </p>
         <button onClick={() => setEditing(blank())} className="btn rounded-full bg-gold px-5 py-1.5 text-white hover:bg-navy">
           + 업로드
@@ -202,47 +233,69 @@ function Crud({ cfg }: { cfg: TableCfg }) {
       {cfg.table === "news" && <NewsFromBulletin onDone={load} />}
       {cfg.table === "photos" && <PhotosBulk albums={[...new Set(rows.map((r) => String(r.album ?? "")).filter(Boolean))]} onDone={load} />}
 
-      <div className="overflow-x-auto rounded-2xl bg-white">
-        <table className="w-full min-w-[640px] text-left text-sm">
-          <thead className="border-b border-navy/10 text-navy/50">
-            <tr>
-              {listFields.map((f) => (
-                <th key={f.key} className="px-4 py-3 font-normal">
-                  {f.label}
-                </th>
-              ))}
-              <th className="w-32 px-4 py-3" />
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((r) => (
-              <tr key={String(r.id)} className="border-b border-navy/5 last:border-0 hover:bg-cream/40">
-                {listFields.map((f) => (
-                  <td key={f.key} className="px-4 py-3 text-navy">
-                    <Cell f={f} v={r[f.key]} />
-                  </td>
-                ))}
-                <td className="whitespace-nowrap px-4 py-3 text-right">
-                  <button onClick={() => setEditing(r)} className="mr-3 text-navy/60 hover:text-navy">
-                    수정
-                  </button>
-                  <button onClick={() => remove(r)} className="text-red-400 hover:text-red-600">
-                    삭제
-                  </button>
-                </td>
-              </tr>
-            ))}
-            {rows.length === 0 && (
+      {isPhotos ? (
+        <PhotoGroups
+          groups={groups}
+          onAdd={(g) => setEditing({ ...blank(), title: g[0].title, album: g[0].album, taken_at: g[0].taken_at })}
+          onEditGroup={setEditingGroup}
+          onEdit={setEditing}
+          onRemove={remove}
+        />
+      ) : (
+        <div className="overflow-x-auto rounded-2xl bg-white">
+          <table className="w-full min-w-[640px] text-left text-sm">
+            <thead className="border-b border-navy/10 text-navy/50">
               <tr>
-                <td colSpan={listFields.length + 1} className="px-4 py-10 text-center text-navy/40">
-                  내용이 없습니다.
-                </td>
+                {listFields.map((f) => (
+                  <th key={f.key} className="px-4 py-3 font-normal">
+                    {f.label}
+                  </th>
+                ))}
+                <th className="w-32 px-4 py-3" />
               </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={String(r.id)} className="border-b border-navy/5 last:border-0 hover:bg-cream/40">
+                  {listFields.map((f) => (
+                    <td key={f.key} className="px-4 py-3 text-navy">
+                      <Cell f={f} v={r[f.key]} />
+                    </td>
+                  ))}
+                  <td className="whitespace-nowrap px-4 py-3 text-right">
+                    <button onClick={() => setEditing(r)} className="mr-3 text-navy/60 hover:text-navy">
+                      수정
+                    </button>
+                    <button onClick={() => remove([r])} className="text-red-400 hover:text-red-600">
+                      삭제
+                    </button>
+                  </td>
+                </tr>
+              ))}
+              {rows.length === 0 && (
+                <tr>
+                  <td colSpan={listFields.length + 1} className="px-4 py-10 text-center text-navy/40">
+                    내용이 없습니다.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      )}
 
+      {editingGroup && (
+        <Editor
+          cfg={{ ...cfg, label: `사진 ${editingGroup.length}장`, fields: cfg.fields.filter((f) => ["title", "album", "taken_at"].includes(f.key)) }}
+          row={editingGroup[0]}
+          ids={editingGroup.map((r) => r.id)}
+          onClose={() => setEditingGroup(null)}
+          onSaved={() => {
+            setEditingGroup(null);
+            load();
+          }}
+        />
+      )}
       {editing && (
         <Editor
           cfg={cfg}
@@ -255,6 +308,89 @@ function Crud({ cfg }: { cfg: TableCfg }) {
         />
       )}
     </div>
+  );
+}
+
+// 다산앨범: 제목·앨범·날짜가 같은 사진을 한 묶음으로
+function groupPhotos(rows: Row[]) {
+  const map = new Map<string, Row[]>();
+  for (const r of rows) {
+    const key = photoKey(r);
+    const g = map.get(key);
+    if (g) g.push(r);
+    else map.set(key, [r]);
+  }
+  return [...map.values()];
+}
+const photoKey = (r: Row) => JSON.stringify([r.title, r.album, r.taken_at]);
+
+function PhotoGroups({
+  groups,
+  onAdd,
+  onEditGroup,
+  onEdit,
+  onRemove,
+}: {
+  groups: Row[][];
+  onAdd: (g: Row[]) => void;
+  onEditGroup: (g: Row[]) => void;
+  onEdit: (r: Row) => void;
+  onRemove: (list: Row[]) => void;
+}) {
+  const [open, setOpen] = useState<string | null>(null);
+  if (!groups.length) return <p className="rounded-2xl bg-white px-4 py-10 text-center text-navy/40">내용이 없습니다.</p>;
+  return (
+    <ul className="divide-y divide-navy/5 overflow-hidden rounded-2xl bg-white text-sm">
+      {groups.map((g) => {
+        const key = photoKey(g[0]);
+        const isOpen = open === key;
+        return (
+          <li key={key}>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 hover:bg-cream/40">
+              <button onClick={() => setOpen(isOpen ? null : key)} aria-expanded={isOpen} className="flex min-w-[220px] flex-1 items-center gap-4 text-left text-navy">
+                <img src={String(g[0].image_url)} alt="" loading="lazy" className="h-14 w-20 shrink-0 rounded object-cover" />
+                <span>
+                  <span className="block">
+                    {String(g[0].title)} <b className="ml-1 text-gold">{g.length}장</b>
+                  </span>
+                  <span className="text-xs text-navy/50">
+                    {String(g[0].album)} · {String(g[0].taken_at).slice(0, 10)} · {isOpen ? "접기 ▲" : "사진 보기 ▼"}
+                  </span>
+                </span>
+              </button>
+              <div className="flex gap-3 whitespace-nowrap">
+                <button onClick={() => onAdd(g)} className="text-gold hover:text-navy">
+                  + 사진 추가
+                </button>
+                <button onClick={() => onEditGroup(g)} className="text-navy/60 hover:text-navy">
+                  수정
+                </button>
+                <button onClick={() => onRemove(g)} className="text-red-400 hover:text-red-600">
+                  {g.length > 1 ? "전체 삭제" : "삭제"}
+                </button>
+              </div>
+            </div>
+            {isOpen && (
+              <div className="grid grid-cols-2 gap-3 bg-cream/40 p-4 sm:grid-cols-4 lg:grid-cols-6">
+                {g.map((r) => (
+                  <div key={String(r.id)}>
+                    <img src={String(r.image_url)} alt="" loading="lazy" className="aspect-square w-full rounded-lg object-cover" />
+                    <div className="mt-1 flex justify-between text-xs">
+                      <button onClick={() => onEdit(r)} className="text-navy/60 hover:text-navy">
+                        수정{r.featured ? " · 큰 사진" : ""}
+                      </button>
+                      <button onClick={() => onRemove([r])} className="text-red-400 hover:text-red-600">
+                        삭제
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
@@ -408,28 +544,50 @@ function Cell({ f, v }: { f: Field; v: unknown }) {
   return <span className="line-clamp-1">{String(v ?? "")}</span>;
 }
 
-function Editor({ cfg, row, onClose, onSaved }: { cfg: TableCfg; row: Row; onClose: () => void; onSaved: () => void }) {
+function Editor({ cfg, row, ids, onClose, onSaved }: { cfg: TableCfg; row: Row; ids?: Row["id"][]; onClose: () => void; onSaved: () => void }) {
   const [data, setData] = useState<Row>(row);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const isNew = row.id === "new";
+  // 다산앨범 새로 추가: 여러 장을 골라 두었다가 저장할 때 한꺼번에 올림
+  const multi = isNew && cfg.table === "photos";
+  const [picked, setPicked] = useState<{ id: string; file: File; preview: string }[]>([]);
+  const uploaded = useRef(new Map<string, string>()); // 이미 올라간 사진 주소 (실패 후 다시 저장할 때 중복 방지)
+  const [progress, setProgress] = useState("");
 
-  async function upload(key: string, original: File) {
-    setBusy(true);
-    setErr("");
+  function pick(files: File[]) {
+    setPicked((p) => [...p, ...files.map((file) => ({ id: crypto.randomUUID(), file, preview: URL.createObjectURL(file) }))]);
+  }
+
+  function unpick(id: string, preview: string) {
+    URL.revokeObjectURL(preview);
+    setPicked((p) => p.filter((x) => x.id !== id));
+  }
+
+  async function uploadFile(original: File) {
     const file = await shrinkImage(original); // 용량 절약: 긴 쪽 1280px JPEG로 줄여서 저장
     const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
     const path = `${new Date().toISOString().slice(0, 10)}/${crypto.randomUUID()}.${ext}`;
     const { error } = await supabase.storage.from("photos").upload(path, file, { contentType: file.type });
+    if (error) throw error;
+    return supabase.storage.from("photos").getPublicUrl(path).data.publicUrl;
+  }
+
+  async function upload(key: string, original: File) {
+    setBusy(true);
+    setErr("");
+    try {
+      const url = await uploadFile(original);
+      setData((d) => ({ ...d, [key]: url }));
+    } catch (e) {
+      setErr(`업로드 실패: ${e instanceof Error ? e.message : String(e)}`);
+    }
     setBusy(false);
-    if (error) return setErr(`업로드 실패: ${error.message}`);
-    const { data: pub } = supabase.storage.from("photos").getPublicUrl(path);
-    setData((d) => ({ ...d, [key]: pub.publicUrl }));
   }
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
-    for (const f of cfg.fields) if (f.required && !data[f.key] && data[f.key] !== 0) return setErr(`'${f.label}'을(를) 입력해주세요.`);
+    for (const f of cfg.fields) if (f.required && !(f.type === "image" && picked.length) && !data[f.key] && data[f.key] !== 0) return setErr(`'${f.label}'을(를) 입력해주세요.`);
     setBusy(true);
     const payload = Object.fromEntries(
       cfg.fields.map((f) => {
@@ -439,16 +597,38 @@ function Editor({ cfg, row, onClose, onSaved }: { cfg: TableCfg; row: Row; onClo
         return [f.key, v === "" ? null : v];
       }),
     );
+    let inserts: Record<string, unknown>[] = [payload];
+    if (picked.length) {
+      const failed: string[] = [];
+      for (const [i, p] of picked.entries()) {
+        if (uploaded.current.has(p.id)) continue;
+        setProgress(`올리는 중… ${i + 1} / ${picked.length}`);
+        try {
+          uploaded.current.set(p.id, await uploadFile(p.file));
+        } catch {
+          failed.push(p.file.name);
+        }
+      }
+      setProgress("");
+      if (failed.length) {
+        setBusy(false);
+        return setErr(`${failed.length}장을 올리지 못해 아직 저장하지 않았습니다. 다시 저장을 누르거나 해당 사진을 빼주세요: ${failed.join(", ")}`);
+      }
+      const urls = picked.map((p) => uploaded.current.get(p.id)!);
+      if (payload.image_url) urls.push(String(payload.image_url));
+      // 상단 와이드 표시는 첫 사진에만
+      inserts = urls.map((image_url, i) => ({ ...payload, image_url, featured: i === 0 && !!payload.featured }));
+    }
     const { error } = isNew
-      ? await supabase.from(cfg.table).insert(payload)
-      : await supabase.from(cfg.table).update(payload).eq("id", row.id);
+      ? await supabase.from(cfg.table).insert(inserts)
+      : await supabase.from(cfg.table).update(payload).in("id", ids ?? [row.id]);
     setBusy(false);
     if (error) return setErr(error.message);
     onSaved();
   }
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 p-4" onClick={onClose}>
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 p-4" onClick={() => !busy && onClose()}>
       <form
         onSubmit={save}
         onClick={(e) => e.stopPropagation()}
@@ -473,11 +653,42 @@ function Editor({ cfg, row, onClose, onSaved }: { cfg: TableCfg; row: Row; onClo
                 ) : f.type === "image" ? (
                   <div className="space-y-2">
                     {v ? <img src={String(v)} alt="" className="h-40 w-full rounded-lg object-cover" /> : null}
+                    {picked.length > 0 && (
+                      <div className="grid max-h-64 grid-cols-4 gap-2 overflow-y-auto">
+                        {picked.map((p) => (
+                          <div key={p.id} className="relative">
+                            <img src={p.preview} alt={p.file.name} className="aspect-square w-full rounded-lg object-cover" />
+                            <button
+                              type="button"
+                              disabled={busy}
+                              onClick={() => unpick(p.id, p.preview)}
+                              aria-label={`${p.file.name} 빼기`}
+                              className="absolute right-1 top-1 h-6 w-6 rounded-full bg-black/60 text-xs text-white disabled:opacity-50"
+                            >
+                              ✕
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    {multi && (
+                      <p className="text-xs text-navy/60">
+                        {picked.length ? `${picked.length}장 선택됨 · 더 고르면 추가됩니다.` : "여러 장을 한 번에 고를 수 있습니다 (Ctrl 또는 Shift 누르고 클릭)."}
+                      </p>
+                    )}
                     <input
                       type="file"
                       accept="image/*"
+                      multiple={multi}
+                      disabled={busy}
                       className="block w-full text-sm text-navy/60 file:mr-3 file:rounded-full file:border-0 file:bg-navy file:px-4 file:py-2 file:text-white"
-                      onChange={(e) => e.target.files?.[0] && upload(f.key, e.target.files[0])}
+                      onChange={(e) => {
+                        const files = [...(e.target.files ?? [])];
+                        if (multi) {
+                          pick(files);
+                          e.target.value = ""; // 같은 사진도 다시 고를 수 있게
+                        } else if (files[0]) upload(f.key, files[0]);
+                      }}
                     />
                     <input className={input} placeholder="또는 이미지 주소 붙여넣기" value={String(v ?? "")} onChange={(e) => set(e.target.value)} />
                   </div>
@@ -495,11 +706,11 @@ function Editor({ cfg, row, onClose, onSaved }: { cfg: TableCfg; row: Row; onClo
         </div>
         {err && <p className="mt-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600">{err}</p>}
         <div className="mt-6 flex gap-2">
-          <button type="button" onClick={onClose} className="btn flex-1 rounded-xl border border-navy/20 py-2.5 text-navy">
+          <button type="button" disabled={busy} onClick={onClose} className="btn flex-1 rounded-xl border border-navy/20 py-2.5 text-navy">
             취소
           </button>
           <button disabled={busy} className="btn flex-1 rounded-xl bg-navy py-2.5 text-white disabled:opacity-50">
-            {busy ? "처리 중…" : "저장"}
+            {busy ? progress || "처리 중…" : picked.length > 1 ? `${picked.length}장 저장` : "저장"}
           </button>
         </div>
       </form>

@@ -6,16 +6,19 @@ import type { Photo } from "@/lib/queries";
 
 const fmt = (d: string) => d.slice(0, 10).replaceAll("-", ".");
 
-/** 사진을 월별로 묶기 (i = 목록 안 번호) */
+/** 사진을 월별로 묶기 */
 function byMonth(list: Photo[]) {
-  const out: { m: string; items: { p: Photo; i: number }[] }[] = [];
-  list.forEach((p, i) => {
+  const out: { m: string; items: Photo[] }[] = [];
+  list.forEach((p) => {
     const m = p.taken_at.slice(5, 7);
     if (out.at(-1)?.m !== m) out.push({ m, items: [] });
-    out.at(-1)!.items.push({ p, i });
+    out.at(-1)!.items.push(p);
   });
   return out;
 }
+
+/** 제목·앨범·날짜가 같으면 같은 행사 */
+const eventKey = (p: Photo) => JSON.stringify([p.title, p.album, p.taken_at]);
 
 export default function Gallery({ photos }: { photos: Photo[] }) {
   // 연도별로 나눠 보기 (기본: 가장 최근 연도)
@@ -27,27 +30,48 @@ export default function Gallery({ photos }: { photos: Photo[] }) {
     [photos],
   );
   const [year, setYear] = useState(() => years[0] ?? "");
-  const [active, setActive] = useState<number | null>(null);
+  const [viewer, setViewer] = useState<Photo[]>([]); // 고른 행사의 사진들 (비어 있으면 닫힘)
+  const [active, setActive] = useState<number | null>(null); // 크게 보는 사진 번호 (없으면 한 페이지에 모아 보기)
   const [openMonth, setOpenMonth] = useState<string | null>(null); // 고른 달 (없으면 가장 최근 달)
 
   const featured = photos.filter((p) => p.featured);
   const list = photos.filter((p) => !p.featured && p.taken_at.startsWith(year));
   const count = (y: string) =>
     photos.filter((p) => !p.featured && p.taken_at.startsWith(y)).length;
-  // 보이는 사진을 월별로 묶기 (사진 순서 = list 순서 → 라이트박스 번호와 맞음)
+  const events = useMemo(() => {
+    const map = new Map<string, Photo[]>();
+    for (const p of photos) {
+      const k = eventKey(p);
+      const g = map.get(k);
+      if (g) g.push(p);
+      else map.set(k, [p]);
+    }
+    return map;
+  }, [photos]);
+  const open = (p: Photo) => {
+    const g = events.get(eventKey(p)) ?? [p];
+    setViewer(g);
+    setActive(g.length > 1 ? null : 0); // 한 장뿐이면 바로 크게
+  };
   const months = byMonth(list);
   const cur = months.find((x) => x.m === openMonth) ?? months[0]; // 처음엔 가장 최근 달
-  const viewer = [...featured, ...list];
+  // 고른 달의 행사별 대표 사진 (행사마다 첫 사진)
+  const covers = cur ? [...new Map([...cur.items].reverse().map((p) => [eventKey(p), p])).values()].reverse() : [];
 
-  const close = useCallback(() => setActive(null), []);
   const total = viewer.length;
+  const isOpen = total > 0;
+  // 크게 보기 → 모아 보기 → 앨범 순서로 닫기
+  const close = useCallback(() => {
+    if (active === null || total <= 1) setViewer([]);
+    setActive(null);
+  }, [active, total]);
   const move = useCallback(
     (d: number) => setActive((i) => (i === null ? i : (i + d + total) % total)),
     [total],
   );
 
   useEffect(() => {
-    if (active === null) return;
+    if (!isOpen) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") close();
       if (e.key === "ArrowRight") move(1);
@@ -59,7 +83,7 @@ export default function Gallery({ photos }: { photos: Photo[] }) {
       document.body.style.overflow = "";
       window.removeEventListener("keydown", onKey);
     };
-  }, [active, close, move]);
+  }, [isOpen, close, move]);
 
   return (
     <div className="bg-[#0d2231] text-white">
@@ -85,10 +109,10 @@ export default function Gallery({ photos }: { photos: Photo[] }) {
       {/* STILLS: 전폭 시네마틱 */}
       {featured.length > 0 && (
         <section className="space-y-2">
-          {featured.map((p, i) => (
+          {featured.map((p) => (
             <button
               key={p.id}
-              onClick={() => setActive(i)}
+              onClick={() => open(p)}
               className="group relative block w-full overflow-hidden"
             >
               <img
@@ -165,7 +189,7 @@ export default function Gallery({ photos }: { photos: Photo[] }) {
                 }`}
               >
                 <img
-                  src={items[0].p.image_url}
+                  src={items[0].image_url}
                   alt=""
                   loading="lazy"
                   className={`absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105 ${
@@ -190,14 +214,14 @@ export default function Gallery({ photos }: { photos: Photo[] }) {
               <h3 className="mb-8 text-3xl font-extrabold tracking-tight md:text-4xl">
                 {year}년 {Number(cur.m)}월{" "}
                 <span className="text-base font-normal text-white/40">
-                  사진 {cur.items.length}장
+                  행사 {covers.length}개 · 사진 {cur.items.length}장
                 </span>
               </h3>
               <div className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-                {cur.items.map(({ p, i }) => (
+                {covers.map((p) => (
                   <button
                     key={p.id}
-                    onClick={() => setActive(featured.length + i)}
+                    onClick={() => open(p)}
                     className="group text-left"
                   >
                     <div className="overflow-hidden">
@@ -215,7 +239,7 @@ export default function Gallery({ photos }: { photos: Photo[] }) {
                       </p>
                     </div>
                     <p className="mt-1 text-xs tracking-[0.25em] text-white/40 group-hover:text-gold">
-                      {p.album.toUpperCase()} — VIEW PHOTO
+                      {p.album.toUpperCase()} — 사진 {events.get(eventKey(p))?.length ?? 1}장 보기
                     </p>
                   </button>
                 ))}
@@ -228,6 +252,52 @@ export default function Gallery({ photos }: { photos: Photo[] }) {
             </p>
           )}
         </section>
+      )}
+
+      {/* 행사 사진 모아 보기: 한 페이지에 전부 */}
+      {isOpen && active === null && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={viewer[0].title}
+          className="fixed inset-0 z-[100] overflow-y-auto bg-[#0d2231]"
+        >
+          <div className="sticky top-0 z-10 border-b border-white/10 bg-[#0d2231]/95">
+            <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4">
+              <div>
+                <p className="text-xl font-bold md:text-2xl">
+                  {viewer[0].title}
+                </p>
+                <p className="mt-1 text-xs text-white/50">
+                  {fmt(viewer[0].taken_at)} · 사진 {total}장
+                </p>
+              </div>
+              <button
+                onClick={close}
+                className="shrink-0 rounded-full border border-white/20 px-5 py-2 text-sm text-white/80 hover:border-white/60 hover:text-white"
+              >
+                닫기 ✕
+              </button>
+            </div>
+          </div>
+          <div className="mx-auto grid max-w-7xl grid-cols-2 gap-2 px-5 py-6 md:grid-cols-3 md:gap-4 lg:grid-cols-4">
+            {viewer.map((p, i) => (
+              <button
+                key={p.id}
+                onClick={() => setActive(i)}
+                aria-label={`${p.title} ${i + 1}번째 사진 크게 보기`}
+                className="group overflow-hidden rounded-xl"
+              >
+                <img
+                  src={p.image_url}
+                  alt=""
+                  loading="lazy"
+                  className="aspect-[4/3] w-full object-cover transition duration-500 group-hover:scale-105"
+                />
+              </button>
+            ))}
+          </div>
+        </div>
       )}
 
       {/* 라이트박스 */}
